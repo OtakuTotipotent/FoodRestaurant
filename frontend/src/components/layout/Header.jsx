@@ -80,7 +80,7 @@ const Header = () => {
   // Handle Sign Out
   const handleSignout = async () => {
     await signout();
-    dispatch(resetUser);
+    dispatch(resetUser());
   };
 
   // Header Markup
@@ -97,14 +97,14 @@ const Header = () => {
       {/* Navbar */}
       <div className="relative">
         {/* Desktop */}
-        <ul className="hidden md:flex gap-0.5 md:gap-2 items-center">
+        <ul className="hidden md:flex gap-0.5 md:gap-1 items-center">
           {nav_links.map((link) => (
             <li key={link.path}>
               <NavLink
                 to={link.path}
                 end={link.path === "/"}
                 className={({ isActive }) =>
-                  `rounded-md p-2 text-sm transition ${
+                  `rounded-md py-2 px-3 text-sm transition ${
                     isActive
                       ? "bg-green-600 text-white"
                       : "text-gray-600 dark:text-gray-200 hover:bg-green-600 hover:text-white"
@@ -252,31 +252,31 @@ const Header = () => {
                 <>
                   <NavLink
                     to="cart"
-                    className="px-4 py-3 text-gray-600 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-950 flex md:hidden items-center gap-4"
+                    className="px-4 py-3 text-white hover:bg-green-600 flex md:hidden items-center gap-4 cursor-pointer"
                   >
-                    <FaCartShopping className="text-blue-950 dark:text-green-600" />
+                    <FaCartShopping />
                     Cart
                   </NavLink>
 
                   <NavLink
                     to="favorites"
-                    className="px-4 py-3 text-gray-600 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-950 flex md:hidden items-center gap-4"
+                    className="px-4 py-3 text-white hover:bg-green-600 flex md:hidden items-center gap-4 cursor-pointer"
                   >
-                    <FaHeart className="text-blue-950 dark:text-green-600" />
+                    <FaHeart />
                     Favorites
                   </NavLink>
 
                   <NavLink
                     to="settings"
-                    className="px-4 py-3 text-gray-600 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-950 flex items-center gap-4"
+                    className="px-4 py-3 text-white hover:bg-green-600 flex items-center gap-4 cursor-pointer"
                   >
-                    <FaGear className="text-blue-950 dark:text-green-600" />
+                    <FaGear />
                     Settings
                   </NavLink>
 
                   <button
                     onClick={handleSignout}
-                    className="px-4 py-3 text-red-500 hover:bg-gray-200 dark:hover:bg-gray-950 flex items-center gap-4 cursor-pointer"
+                    className="px-4 py-3 text-red-500 hover:bg-gray-200 dark:hover:bg-gray-950/70 flex items-center gap-4 cursor-pointer"
                   >
                     <FaArrowRightFromBracket />
                     Sign Out

@@ -24,7 +24,7 @@ export const signin = async (data) => {
 // Sign Up API
 export const signup = async (data) => {
   try {
-    const response = await api.post("/signup", data);
+    const response = await api.post("/auth/signup", data);
 
     return response;
   }
@@ -36,7 +36,7 @@ export const signup = async (data) => {
 // Sign Out API
 export const signout = async () => {
   try {
-    const response = await api.post("/signout");
+    const response = await api.post("/auth/signout");
 
     return response;
   } catch (error) {
