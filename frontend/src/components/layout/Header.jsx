@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { NavLink } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import {
   FaHeart,
   FaCartShopping,
@@ -19,13 +21,15 @@ import {
   FaSun,
   FaMoon,
 } from "react-icons/fa6";
-import { useSelector } from "react-redux";
+import { signout } from "../../api/internal";
+import { resetUser } from "../../store/userSlice";
 
 // Header Component
 const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const menuRef = useRef();
+  const dispatch = useDispatch();
 
   const isAuthenticated = useSelector((state) => state.user.auth);
 
@@ -72,6 +76,12 @@ const Header = () => {
     { icon: <FaRoad />, name: "Order", path: "/order" },
     { icon: <FaWebAwesome />, name: "About", path: "/about" },
   ];
+
+  // Handle Sign Out
+  const handleSignout = async () => {
+    await signout();
+    dispatch(resetUser);
+  };
 
   // Header Markup
   return (
@@ -264,7 +274,10 @@ const Header = () => {
                     Settings
                   </NavLink>
 
-                  <button className="px-4 py-3 text-red-500 hover:bg-gray-200 dark:hover:bg-gray-950 flex items-center gap-4 cursor-pointer">
+                  <button
+                    onClick={handleSignout}
+                    className="px-4 py-3 text-red-500 hover:bg-gray-200 dark:hover:bg-gray-950 flex items-center gap-4 cursor-pointer"
+                  >
                     <FaArrowRightFromBracket />
                     Sign Out
                   </button>

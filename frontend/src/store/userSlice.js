@@ -20,8 +20,7 @@ export const userSlice = createSlice({
       state.auth = auth;
     },
 
-    // eslint-disable-next-line no-unused-vars
-    resetUser: (state, action) => {
+    resetUser: (state) => {
       state._id = "";
       state.email = "";
       state.username = "";

@@ -32,3 +32,14 @@ export const signup = async (data) => {
     return error;
   }
 }
+
+// Sign Out API
+export const signout = async () => {
+  try {
+    const response = await api.post("/signout");
+
+    return response;
+  } catch (error) {
+    return error;
+  }
+}
