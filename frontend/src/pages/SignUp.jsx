@@ -1,0 +1,158 @@
+// Imports
+import { useState } from "react";
+import { useFormik } from "formik";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { setUser } from "../store/userSlice";
+import signupSchema from "../schemas/signup";
+import TextInput from "../components/common/TextInput";
+import { signup } from "../api/internal";
+
+// Sign Up Component
+const SignUp = () => {
+  // variables
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const [error, setError] = useState("");
+
+  const { values, touched, handleBlur, handleChange, errors } = useFormik({
+    initialValues: {
+      fullname: "",
+      username: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+    },
+    validationSchema: signupSchema,
+  });
+
+  // methods
+  const handleSignup = async () => {
+    const data = {
+      fullname: values.fullname,
+      username: values.username,
+      email: values.email,
+      password: values.password,
+      confirmPassword: values.confirmPassword,
+    };
+
+    const response = await signup(data);
+
+    if (response.status === 201) {
+      // set user
+      const user = {
+        _id: response.data.user._id,
+        email: response.data.user.email,
+        username: response.data.user.username,
+        fullname: response.data.user.fullname,
+        auth: response.data.auth,
+      };
+
+      dispatch(setUser(user));
+
+      // redirect to homepage
+      navigate("/");
+    } else if (response.code === "ERR_BAD_REQUEST") {
+      // display error message
+      setError(response.response.data.errorMessage);
+    }
+  };
+
+  return (
+    <div className="max-w-sm mx-auto my-10 md:my-20 bg-gray-200 dark:bg-gray-700 rounded-xl px-2 md:px-6 py-2 md:py-4 grid gap-6">
+      <h2 className="my-2 text-green-600 font-semibold text-3xl">
+        Create Your Account
+      </h2>
+
+      {/* Name */}
+      <TextInput
+        type="text"
+        value={values.fullname}
+        name="name"
+        onBlur={handleBlur}
+        onChange={handleChange}
+        placeholder="Enter your full name"
+        error={errors.fullname && touched.fullname ? 1 : undefined}
+        errormessage={errors.fullname}
+      />
+
+      {/* Username */}
+      <TextInput
+        type="text"
+        value={values.username}
+        name="username"
+        onBlur={handleBlur}
+        onChange={handleChange}
+        placeholder="Your unique username"
+        error={errors.username && touched.username ? 1 : undefined}
+        errormessage={errors.username}
+      />
+
+      {/* Email */}
+      <TextInput
+        type="email"
+        value={values.email}
+        name="email"
+        onBlur={handleBlur}
+        onChange={handleChange}
+        placeholder="Your email address"
+        error={errors.email && touched.email ? 1 : undefined}
+        errormessage={errors.email}
+      />
+
+      {/* Password */}
+      <TextInput
+        type="password"
+        name="password"
+        value={values.password}
+        onBlur={handleBlur}
+        onChange={handleChange}
+        placeholder="Enter your password"
+        error={errors.password && touched.password ? 1 : undefined}
+        errormessage={errors.password}
+      />
+
+      {/* Password Confirmation */}
+      <TextInput
+        type="password"
+        name="confirmPassword"
+        value={values.confirmPassword}
+        onBlur={handleBlur}
+        onChange={handleChange}
+        placeholder="Enter your password once again"
+        error={
+          errors.confirmPassword && touched.confirmPassword ? 1 : undefined
+        }
+        errormessage={errors.confirmPassword}
+      />
+
+      {/* Signin Button */}
+      <button
+        onClick={handleSignup}
+        className="py-2 text-white bg-green-600 rounded-md hover:opacity-90 font-semibold text-lg cursor-pointer"
+      >
+        Sign up
+      </button>
+
+      {/* Signup Reference */}
+      <span className="flex gap-2">
+        Already have an account?
+        <button
+          onClick={() => navigate("/signin")}
+          className="text-green-600 hover:underline font-medium cursor-pointer"
+        >
+          Signin
+        </button>
+      </span>
+
+      {/* External Errors */}
+      {error != "" ? (
+        <p className="bg-red-400/70 p-2 rounded-md text-sm">{error}</p>
+      ) : (
+        ""
+      )}
+    </div>
+  );
+};
+
+export default SignUp;

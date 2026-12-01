@@ -6,6 +6,7 @@ import NotFound from "./pages/NotFound";
 import Protected from "./components/auth/Protected";
 import SignIn from "./pages/SignIn";
 import { useSelector } from "react-redux";
+import SignUp from "./pages/signup";
 
 function App() {
   const isAuthenticated = useSelector((state) => state.user.auth);
@@ -52,7 +53,7 @@ function App() {
 
           <Route path="signin" exact element={<SignIn />} />
 
-          <Route path="signup" exact element={<div>Sign Up</div>} />
+          <Route path="signup" exact element={<SignUp />} />
 
           <Route path="*" element={<NotFound />} />
         </Routes>

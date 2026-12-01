@@ -8,10 +8,23 @@ const api = axios.create({
   }
 })
 
+// Sign In API
 export const signin = async (data) => {
 
   try {
     const response = await api.post("/auth/signin", data);
+
+    return response;
+  }
+  catch (error) {
+    return error;
+  }
+}
+
+// Sign Up API
+export const signup = async (data) => {
+  try {
+    const response = await api.post("/signup", data);
 
     return response;
   }
