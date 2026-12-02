@@ -1,12 +1,12 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Header from "./components/layout/Header";
-import Footer from "./components/layout/Footer";
+import { useSelector } from "react-redux";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
+import Header from "./components/layout/Header";
+import Footer from "./components/layout/Footer";
 import Protected from "./components/auth/Protected";
 import SignIn from "./pages/SignIn";
-import { useSelector } from "react-redux";
-import SignUp from "./pages/signup";
+import SignUp from "./pages/SignUp";
 
 function App() {
   const isAuthenticated = useSelector((state) => state.user.auth);
