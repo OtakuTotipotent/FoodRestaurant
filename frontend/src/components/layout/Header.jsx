@@ -156,7 +156,7 @@ const Header = () => {
         {/* Global Search */}
         <button
           onClick={() => prompt("Search anything within FoodRest.")}
-          className="h-10 w-10 rounded-full text-blue-950 bg-gray-200 dark:bg-gray-700 dark:text-white hidden md:flex items-center justify-center hover:bg-green-600 hover:text-white hover:rotate-12 transition-transform cursor-pointer"
+          className="h-10 w-10 rounded-full bg-gray-200 dark:bg-gray-700 text-green-600 hidden md:flex items-center justify-center hover:bg-green-600 hover:text-white hover:rotate-12 transition-transform cursor-pointer"
         >
           <FaMagnifyingGlass />
         </button>
@@ -164,7 +164,7 @@ const Header = () => {
         {/* Theme Toggle */}
         <button
           onClick={() => setDarkMode(!darkMode)}
-          className="h-10 w-10 rounded-full text-blue-950 bg-gray-200 dark:bg-gray-700 dark:text-white hidden md:flex items-center justify-center hover:bg-green-600 hover:text-white hover:rotate-12 transition cursor-pointer"
+          className="h-10 w-10 rounded-full bg-gray-200 dark:bg-gray-700 text-green-600 hidden md:flex items-center justify-center hover:bg-green-600 hover:text-white hover:rotate-12 transition cursor-pointer"
         >
           {darkMode ? <FaSun /> : <FaMoon />}
         </button>
@@ -178,7 +178,7 @@ const Header = () => {
                 `h-10 w-10 rounded-full hidden md:flex items-center justify-center transition-transform ${
                   isActive
                     ? "bg-green-600 text-white rotate-12"
-                    : "bg-gray-200 text-blue-950 dark:bg-gray-700 dark:text-white hover:bg-green-600 hover:text-white hover:rotate-12"
+                    : "bg-gray-200 dark:bg-gray-700 text-green-600 hover:bg-green-600 hover:text-white hover:rotate-12"
                 }`
               }
             >
@@ -192,7 +192,7 @@ const Header = () => {
                 `h-10 w-10 rounded-full hidden md:flex items-center justify-center transition-transform ${
                   isActive
                     ? "bg-green-600 text-white rotate-12"
-                    : "bg-gray-200 text-blue-950 dark:bg-gray-700 dark:text-white hover:bg-green-600 hover:text-white hover:rotate-12"
+                    : "bg-gray-200 dark:bg-gray-700 text-green-600 hover:bg-green-600 hover:text-white hover:rotate-12"
                 }`
               }
             >
@@ -205,7 +205,7 @@ const Header = () => {
         <div ref={menuRef} className="relative">
           <button
             onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-            className={`h-10 w-10 rounded-full text-blue-950 bg-gray-200 dark:bg-gray-700 dark:text-white flex items-center justify-center hover:bg-green-600 hover:text-white hover:rotate-12 transition-transform cursor-pointer ${isUserMenuOpen && "bg-green-600 dark:bg-green-600 text-white rotate-12"}`}
+            className={`h-10 w-10 rounded-full bg-gray-200 dark:bg-gray-700 text-green-600 flex items-center justify-center hover:bg-green-600 hover:text-white hover:rotate-12 transition-transform cursor-pointer ${isUserMenuOpen && "bg-green-600 dark:bg-green-600 text-white rotate-12"}`}
           >
             <FaUser />
           </button>

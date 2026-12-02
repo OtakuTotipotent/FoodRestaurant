@@ -3,10 +3,10 @@ import { useState } from "react";
 import { useFormik } from "formik";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import { signup } from "../api/internal";
 import { setUser } from "../store/userSlice";
 import signupSchema from "../schemas/signup";
 import TextInput from "../components/common/TextInput";
-import { signup } from "../api/internal";
 
 // Sign Up Component
 const SignUp = () => {
@@ -62,7 +62,7 @@ const SignUp = () => {
       } else if (response.code === "ERR_BAD_REQUEST") {
         // display error message
         setError(
-          response.response?.data?.errorMessage ||
+          response.response?.data?.message ||
             "Something went wrong. Please try again.",
         );
       }

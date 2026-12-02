@@ -52,13 +52,16 @@ const SignIn = () => {
         // Redirect to homepage
         navigate("/");
       } else if (response.code === "ERR_BAD_REQUEST") {
-        setError(response.response.data.errorMessage);
+        setError(
+          response.response.data.message ||
+            "Something went wrong. Please try again.",
+        );
       }
     },
   });
 
   return (
-    <div className="max-w-sm mx-auto my-10 md:my-20 bg-gray-200 dark:bg-gray-700 rounded-xl px-6 py-4">
+    <div className="max-w-sm mx-auto my-10 md:my-20 bg-gray-200 dark:bg-gray-700 rounded-xl px-2 md:px-6 py-2 md:py-4">
       <h2 className="my-2 text-green-600 font-semibold text-3xl">
         Signin Your Account
       </h2>
@@ -92,7 +95,7 @@ const SignIn = () => {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="py-2 text-white bg-green-600 rounded-md hover:opacity-90 font-semibold text-lg cursor-pointer"
+          className="py-2 text-white bg-green-600 rounded-md hover:opacity-90 font-semibold text-lg cursor-pointer disabled:cursor-not-allowed"
         >
           Sign in
         </button>

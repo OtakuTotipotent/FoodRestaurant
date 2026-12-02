@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 const Footer = () => {
   return (
     <>
-      <footer className="border-t border-gray-200 dark:border-gray-700/50 px-1 pt-4">
-        <div className="grid gap-6 grid-cols-1 md:grid-cols-3 lg:grid-cols-4 lg:text-center">
+      <footer className="border-t border-gray-200 dark:border-gray-700/50 p-4">
+        <div className="grid gap-6 grid-cols-1 md:grid-cols-3 lg:grid-cols-4 lg:text-center mb-4">
           {/* Quick Links */}
           <div className="flex flex-col gap-2">
             <h3 className="text-lg text-blue-950 dark:text-green-600 font-medium">
@@ -154,7 +154,7 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className="text-center border-t border-gray-200 dark:border-gray-700/50 font-medium text-blue-950 dark:text-gray-200 pt-2 mt-4">
+        <div className="text-center border-t border-gray-200 dark:border-gray-700/50 font-medium text-blue-950 dark:text-gray-200 pt-4">
           Copyright @ 2026 <span className="text-green-600">FoodRest.</span>
         </div>
       </footer>
