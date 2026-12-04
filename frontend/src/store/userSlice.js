@@ -1,33 +1,34 @@
-import { createSlice } from "@reduxjs/toolkit"
+import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
-  _id: "",
-  email: "",
+  _id: null,
+  fullname: "",
   username: "",
+  email: "",
+  role: null,
   auth: false,
-}
+};
 
 export const userSlice = createSlice({
   name: "user",
   initialState,
+
   reducers: {
     setUser: (state, action) => {
-      const { _id, email, username, auth } = action.payload;
+      const { _id, fullname, username, email, role, auth } =
+        action.payload;
 
       state._id = _id;
-      state.email = email;
+      state.fullname = fullname;
       state.username = username;
-      state.auth = auth;
+      state.email = email;
+      state.role = role;
+      state.auth = Boolean(auth);
     },
 
-    resetUser: (state) => {
-      state._id = "";
-      state.email = "";
-      state.username = "";
-      state.auth = false;
-    },
-  }
-})
+    resetUser: () => initialState,
+  },
+});
 
 export const { setUser, resetUser } = userSlice.actions;
 

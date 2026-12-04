@@ -3,9 +3,10 @@ import { useState } from "react";
 import { useFormik } from "formik";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { signup } from "../api/internal";
+import { signup } from "../api/auth";
 import { setUser } from "../store/userSlice";
 import signupSchema from "../schemas/signup";
+import { getApiErrorMessage } from "../utils/apiError";
 import TextInput from "../components/common/TextInput";
 
 // Sign Up Component
@@ -35,35 +36,35 @@ const SignUp = () => {
     validationSchema: signupSchema,
 
     onSubmit: async (values) => {
+      setError("");
+
       const data = {
-        fullname: values.fullname,
-        username: values.username,
-        email: values.email,
+        fullname: values.fullname.trim(),
+        username: values.username.trim(),
+        email: values.email.trim(),
         password: values.password,
         confirmPassword: values.confirmPassword,
       };
 
-      const response = await signup(data);
+      try {
+        const response = await signup(data);
 
-      if (response.status === 201) {
-        // set user
-        const user = {
-          _id: response.data.user._id,
-          email: response.data.user.email,
-          username: response.data.user.username,
-          fullname: response.data.user.fullname,
-          auth: response.data.auth,
-        };
+        // Store user DTO
+        dispatch(
+          setUser({
+            ...response.user,
+            auth: response.auth,
+          }),
+        );
 
-        dispatch(setUser(user));
-
-        // redirect to homepage
+        // Redirect
         navigate("/");
-      } else if (response.code === "ERR_BAD_REQUEST") {
-        // display error message
+      } catch (error) {
         setError(
-          response.response?.data?.message ||
-            "Something went wrong. Please try again.",
+          getApiErrorMessage(
+            error,
+            "Unable to create your account. Please try again.",
+          ),
         );
       }
     },

@@ -21,8 +21,9 @@ import {
   FaSun,
   FaMoon,
 } from "react-icons/fa6";
-import { signout } from "../../api/internal";
+import { signout } from "../../api/auth";
 import { resetUser } from "../../store/userSlice";
+import { getApiErrorMessage } from "../../utils/apiError";
 
 // Header Component
 const Header = () => {
@@ -79,8 +80,13 @@ const Header = () => {
 
   // Handle Sign Out
   const handleSignout = async () => {
-    await signout();
-    dispatch(resetUser());
+    try {
+      await signout();
+
+      dispatch(resetUser());
+    } catch (error) {
+      console.error(getApiErrorMessage(error, "Sign out failed."));
+    }
   };
 
   // Header Markup

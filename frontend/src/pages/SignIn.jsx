@@ -1,11 +1,12 @@
 import { useState } from "react";
-import TextInput from "../components/common/TextInput";
-import signinSchema from "../schemas/signin";
 import { useFormik } from "formik";
-import { signin } from "../api/internal";
-import { setUser } from "../store/userSlice";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import TextInput from "../components/common/TextInput";
+import signinSchema from "../schemas/signin";
+import { signin } from "../api/auth";
+import { setUser } from "../store/userSlice";
+import { getApiErrorMessage } from "../utils/apiError";
 
 // SignIn Component
 const SignIn = () => {
@@ -32,29 +33,29 @@ const SignIn = () => {
     validationSchema: signinSchema,
 
     onSubmit: async (values) => {
+      setError("");
+
       const data = {
-        username: values.username,
+        username: values.username.trim(),
         password: values.password,
       };
-      const response = await signin(data);
 
-      if (response.status === 200) {
-        // Set User
-        const user = {
-          _id: response.data.user._id,
-          email: response.data.user.email,
-          username: response.data.user.username,
-          auth: response.data.auth,
-        };
+      try {
+        const response = await signin(data);
 
-        dispatch(setUser(user));
+        // Store user DTO
+        dispatch(
+          setUser({
+            ...response.user,
+            auth: response.auth,
+          }),
+        );
 
-        // Redirect to homepage
+        // Redirect
         navigate("/");
-      } else if (response.code === "ERR_BAD_REQUEST") {
+      } catch (error) {
         setError(
-          response.response.data.message ||
-            "Something went wrong. Please try again.",
+          getApiErrorMessage(error, "Unable to sign in. Please try again."),
         );
       }
     },
