@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
 
-import { refreshSession } from "../../api/auth";
-import { setUser, resetUser } from "../../store/userSlice";
+import { refreshSession } from "../../api/session";
+import { resetUser } from "../../store/userSlice";
 
 const AuthInitializer = ({ children }) => {
   const dispatch = useDispatch();
@@ -12,27 +12,15 @@ const AuthInitializer = ({ children }) => {
 
     const restoreSession = async () => {
       try {
-        const response = await refreshSession();
-
-        if (!response?.auth || !response?.user) {
-          throw new Error("Invalid authentication response.");
-        }
-
-        if (isMounted) {
-          dispatch(
-            setUser({
-              ...response.user,
-              auth: true,
-            }),
-          );
-        }
+        await refreshSession();
       } catch (error) {
         if (isMounted) {
           dispatch(resetUser());
         }
 
-        // A 401 is expected when no valid session exists.
-        if (error.response?.status >= 500) {
+        // 401 is an expected result for visitors
+        // without a valid refresh token.
+        if (error.response?.status !== 401) {
           console.error("Session restoration failed:", error);
         }
       }
