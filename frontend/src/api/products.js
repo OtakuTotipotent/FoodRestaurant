@@ -1,31 +1,31 @@
 import api from "./internal";
 
 // Get all food products
-export const getAllProducts = async () => {
-  const response = await api.get("/products");
+export const getAllProducts = async (config = {}) => {
+  const response = await api.get("/products", config);
   return response.data;
 };
 
-// Get one food product
-export const getProductById = async (id) => {
-  const response = await api.get(`/products/${id}`);
+// Get one food product by ID
+export const getProductById = async (id, config = {}) => {
+  const response = await api.get(`/products/${id}`, config);
   return response.data;
 };
 
 // Create a food product
-export const addNewProduct = async (data) => {
-  const response = await api.post("/products", data);
+export const addNewProduct = async (data, config = {}) => {
+  const response = await api.post("/products", data, config);
   return response.data;
 };
 
 // Update a food product
-export const editProduct = async (id, data) => {
-  const response = await api.put(`/products/${id}`, data);
+export const editProduct = async (id, data, config = {}) => {
+  const response = await api.put(`/products/${id}`, data, config);
   return response.data;
 };
 
 // Delete a food product
-export const deleteProduct = async (id) => {
-  const response = await api.delete(`/products/${id}`);
+export const deleteProduct = async (id, config = {}) => {
+  const response = await api.delete(`/products/${id}`, config);
   return response.data;
 };

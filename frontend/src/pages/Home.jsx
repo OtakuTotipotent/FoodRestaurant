@@ -1,52 +1,77 @@
-const HomePage = () => {
+import { useMemo } from "react";
+
+import useProducts from "../hooks/useProducts";
+import {
+  groupProductsByTitle,
+  groupDishesByCategory,
+} from "../utils/productGrouping";
+
+import HeroSection from "../components/home/HeroSection";
+import PopularProducts from "../components/home/PopularProducts";
+import FoodRestMenu from "../components/home/FoodRestMenu";
+import AboutSection from "../components/home/AboutSection";
+import ReviewSection from "../components/home/ReviewSection";
+import OrderSection from "../components/home/OrderSection";
+
+const Home = () => {
+  const { products, isLoading, error, refetch } = useProducts();
+
+  const availableProducts = useMemo(
+    () => products.filter((product) => product.isAvailable !== false),
+    [products],
+  );
+
+  const dishes = useMemo(
+    () => groupProductsByTitle(availableProducts),
+    [availableProducts],
+  );
+
+  const menuCategories = useMemo(() => groupDishesByCategory(dishes), [dishes]);
+
+  const popularDishes = dishes.slice(0, 6);
+  const featuredDishes = dishes.slice(0, 3);
+  const hasMultipleSizes = dishes.some((dish) => dish.variants.length > 1);
+
   return (
     <>
-      <section>
-        {/* 1. Hero Section
-        # Showing 3 main/core dishes
-        # Beautiful auto scrolling slider animation
-        # {Left: {Product Name, Product Description, Buy Button}, Right:{Product Image}}
-        */}
-      </section>
+      <HeroSection dishes={featuredDishes} isLoading={isLoading} />
 
-      <section>
-        {/* 2. Popular Dishes
-        # Showing Top 6 most popular dishes
-        # Beautiful cards organized
-        # {sectionTag: "FoodRest Favorites", sectionHeading: "Popular Dishes", card:{Dish Image, Dish Name, Dish Price, Order Now Button}, onCardHover:{"View dish in a dedicated separate page icon", "Add dish to favorites icon"}}
-         */}
-      </section>
+      {error && (
+        <div className="bg-white px-4 py-4 dark:bg-gray-900 sm:px-8">
+          <div
+            role="alert"
+            className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 dark:border-red-900/60 dark:bg-red-950/30 sm:flex-row sm:items-center"
+          >
+            <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
+            <button
+              type="button"
+              onClick={refetch}
+              className="shrink-0 rounded-md bg-red-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+            >
+              Try again
+            </button>
+          </div>
+        </div>
+      )}
 
-      <section>
-        {/* 3. FoodRest Menu
-        # Showing all dishes as per menu
-        # Beautiful organized cards
-        # {sectionTag: "FoodRest Menu", sectionHeading: "Today Specials", card:{"An icon to add the product into favorites", Product/Dish Image, Product Tag, Product Name, Pricing: {{Size Name, Size Price} or {Product Type, Type Price}}}, Order Now Button, FoodRest message (if exists)}
-         */}
-      </section>
-
-      <section>
-        {/* 4. About Us
-        # Showing our specializations & features
-        # {sectionTag: "About Us", sectionHeading:"Why Choose Us?", {Left: An animated FoodRest GIF, Right:{Heading, About & Description, Features as a list, Explore Menu Button}}}
-         */}
-      </section>
-
-      <section>
-        {/* 5. Customer Reviews
-        # Showing reviews from various satisfied customers
-        # {sectionTag: "Customer Reviews", sectionHeading:"What Others Say?", slider: {cards:  {Top: {Customer Logo, Customer Name}, Bottom: Customer's Saying}}
-         */}
-      </section>
-
-      <section>
-        {/* 6. Order/Contact Form
-        # Showing a form 
-        # {Inputs: {Name, Phone Number, Order: {comma separated names of products}, additionalItems: {comma separated names of additional products}, Quantity: {Individual, 2 People, 3 People, ...}, Date: {Time & Date on which to deliver order}, Address, Message}, Submit Form Button}
-        */}
-      </section>
+      <PopularProducts
+        dishes={popularDishes}
+        isLoading={isLoading}
+        hasError={Boolean(error)}
+      />
+      <FoodRestMenu
+        categories={menuCategories}
+        isLoading={isLoading}
+        hasError={Boolean(error)}
+      />
+      <AboutSection
+        categoryCount={menuCategories.length}
+        hasMultipleSizes={hasMultipleSizes}
+      />
+      <ReviewSection />
+      <OrderSection />
     </>
   );
 };
 
-export default HomePage;
+export default Home;

@@ -18,7 +18,7 @@ function App() {
     <BrowserRouter>
       <Header />
 
-      <main className="mt-16 p-2 min-h-96">
+      <main className="mt-16 py-2 min-h-96">
         <Routes>
           {/* Public routes */}
           <Route path="/" element={<Home />} />
