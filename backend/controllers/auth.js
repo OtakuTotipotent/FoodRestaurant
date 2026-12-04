@@ -7,6 +7,18 @@ const RefreshToken = require("../models/token");
 
 const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{8,25}$/;
 
+const authCookieOptions = {
+  httpOnly: true,
+  sameSite: "lax",
+  secure: process.env.NODE_ENV === "production",
+  path: "/",
+};
+
+const clearAuthCookies = (res) => {
+  res.clearCookie("accessToken", authCookieOptions);
+  res.clearCookie("refreshToken", authCookieOptions);
+};
+
 const authController = {
   // Signup
   async signup(req, res, next) {
@@ -69,15 +81,13 @@ const authController = {
       await JWTService.storeRefreshToken(refreshToken, user._id);
 
       res.cookie("accessToken", accessToken, {
+        ...authCookieOptions,
         maxAge: 1000 * 60 * 30,
-        httpOnly: true,
-        sameSite: "lax",
       });
 
       res.cookie("refreshToken", refreshToken, {
+        ...authCookieOptions,
         maxAge: 1000 * 60 * 60,
-        httpOnly: true,
-        sameSite: "lax",
       });
 
       // Send safe response
@@ -145,15 +155,13 @@ const authController = {
       );
 
       res.cookie("accessToken", accessToken, {
+        ...authCookieOptions,
         maxAge: 1000 * 60 * 30,
-        httpOnly: true,
-        sameSite: "lax",
       });
 
       res.cookie("refreshToken", refreshToken, {
+        ...authCookieOptions,
         maxAge: 1000 * 60 * 60,
-        httpOnly: true,
-        sameSite: "lax",
       });
 
       // Send safe response
@@ -173,12 +181,15 @@ const authController = {
     try {
       const { refreshToken } = req.cookies;
 
-      await RefreshToken.deleteOne({ token: refreshToken });
+      if (refreshToken) {
+        await RefreshToken.deleteOne({
+          token: refreshToken,
+        });
+      }
 
-      res.clearCookie("accessToken");
-      res.clearCookie("refreshToken");
+      clearAuthCookies(res);
 
-      res.status(200).json({
+      return res.status(200).json({
         message: "Account signout successful",
         user: null,
         auth: false,
@@ -191,70 +202,115 @@ const authController = {
   // Refresh
   async refresh(req, res, next) {
     try {
-      // Get token from cookies
-      const ogRefreshToken = req.cookies.refreshToken;
+      // Get refresh token
+      const ogRefreshToken = req.cookies?.refreshToken;
 
       if (!ogRefreshToken) {
-        const error = {
-          status: 401,
-          message: "Unauthorized",
-        };
+        clearAuthCookies(res);
 
-        return next(error);
+        return res.status(401).json({
+          message: "Unauthorized",
+          user: null,
+          auth: false,
+        });
       }
 
-      // Verify token
-      const verifiedRefreshToken =
-        JWTService.verifyRefreshToken(ogRefreshToken);
+      // Verify refresh token
+      let verifiedRefreshToken;
 
-      if (!verifiedRefreshToken) {
-        const error = {
-          status: 401,
-          message: "Unauthorized",
-        };
-        return next(error);
+      try {
+        verifiedRefreshToken =
+          JWTService.verifyRefreshToken(ogRefreshToken);
+      } catch (error) {
+        const jwtErrors = [
+          "TokenExpiredError",
+          "JsonWebTokenError",
+          "NotBeforeError",
+        ];
+
+        if (jwtErrors.includes(error.name)) {
+          await RefreshToken.deleteOne({
+            token: ogRefreshToken,
+          });
+
+          clearAuthCookies(res);
+
+          return res.status(401).json({
+            message: "Session expired. Please sign in again.",
+            user: null,
+            auth: false,
+          });
+        }
+
+        throw error;
       }
 
-      // Check user credibility
       const id = verifiedRefreshToken._id;
 
-      const match = await RefreshToken.findOne({
-        userId: id,
-        token: ogRefreshToken,
-      });
+      // Find user
+      const user = await User.findById(id);
 
-      if (!match) {
-        const error = {
-          status: 401,
+      if (!user) {
+        await RefreshToken.deleteOne({
+          token: ogRefreshToken,
+        });
+
+        clearAuthCookies(res);
+
+        return res.status(401).json({
           message: "Unauthorized",
-        };
-        return next(error);
+          user: null,
+          auth: false,
+        });
       }
 
-      // Generate new token
-      const accessToken = JWTService.signAccessToken({ _id: id }, "30m");
-      const refreshToken = JWTService.signRefreshToken({ _id: id }, "60m");
-
-      // Update database
-      await RefreshToken.updateOne(
-        { userId: id, token: ogRefreshToken },
-        { $set: { token: refreshToken } },
+      // Generate new tokens
+      const accessToken = JWTService.signAccessToken(
+        { _id: user._id },
+        "30m",
       );
 
+      const refreshToken = JWTService.signRefreshToken(
+        { _id: user._id },
+        "60m",
+      );
+
+      // Rotate refresh token atomically
+      const updatedToken = await RefreshToken.findOneAndUpdate(
+        {
+          userId: user._id,
+          token: ogRefreshToken,
+        },
+        {
+          $set: { token: refreshToken },
+        },
+        {
+          new: true,
+        },
+      );
+
+      if (!updatedToken) {
+        clearAuthCookies(res);
+
+        return res.status(401).json({
+          message: "Unauthorized",
+          user: null,
+          auth: false,
+        });
+      }
+
+      // Set new cookies
       res.cookie("accessToken", accessToken, {
+        ...authCookieOptions,
         maxAge: 1000 * 60 * 30,
-        httpOnly: true,
-        sameSite: "lax",
       });
 
       res.cookie("refreshToken", refreshToken, {
+        ...authCookieOptions,
         maxAge: 1000 * 60 * 60,
-        httpOnly: true,
-        sameSite: "lax",
       });
 
-      // Return safe response
-      const user = await User.findOne({ _id: id });
+      // Return safe user data
       const userDto = new UserDTO(user);
 
       return res.status(200).json({

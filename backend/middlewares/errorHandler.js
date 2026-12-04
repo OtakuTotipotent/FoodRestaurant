@@ -7,6 +7,19 @@ const errorHandler = (error, req, res, next) => {
     message: "Internal Server Error",
   };
 
+  // JWT errors
+  const jwtErrors = [
+    "TokenExpiredError",
+    "JsonWebTokenError",
+    "NotBeforeError",
+  ];
+
+  if (jwtErrors.includes(error.name)) {
+    return res.status(401).json({
+      message: "Unauthorized",
+    });
+  }
+
   // Validation error
   if (error instanceof ValidationError) {
     status = 400;

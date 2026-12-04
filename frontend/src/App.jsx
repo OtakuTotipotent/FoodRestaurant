@@ -1,60 +1,78 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { useSelector } from "react-redux";
+
+import About from "./pages/About";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
+import Products from "./pages/Products";
+
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
+
 import Protected from "./components/auth/Protected";
+
 import SignIn from "./pages/SignIn";
 import SignUp from "./pages/SignUp";
 
 function App() {
-  const isAuthenticated = useSelector((state) => state.user.auth);
   return (
     <BrowserRouter>
       <Header />
 
       <main className="mt-16 p-2 min-h-96">
         <Routes>
-          <Route path="/" exact element={<Home />} />
+          {/* Public routes */}
+          <Route path="/" element={<Home />} />
 
-          <Route path="products" exact element={<div>All Products</div>} />
+          <Route path="/products" element={<Products />} />
+
+          <Route path="/about" element={<About />} />
+
+          <Route path="/signin" element={<SignIn />} />
+
+          <Route path="/signup" element={<SignUp />} />
+
+          {/* Authenticated routes */}
 
           <Route
-            path="order"
-            exact
+            path="/order"
             element={
-              <Protected isAuthenticated={isAuthenticated}>
+              <Protected>
                 <div>Your Order</div>
               </Protected>
             }
           />
-          <Route path="about" exact element={<div>About Us</div>} />
 
           <Route
-            path="favorites"
-            exact
+            path="/favorites"
             element={
-              <Protected isAuthenticated={isAuthenticated}>
+              <Protected>
                 <div>Favorites</div>
               </Protected>
             }
           />
 
           <Route
-            path="settings"
-            exact
+            path="/settings"
             element={
-              <Protected isAuthenticated={isAuthenticated}>
+              <Protected>
                 <div>Settings</div>
               </Protected>
             }
           />
 
-          <Route path="signin" exact element={<SignIn />} />
+          {/* Admin route example — implement dashboard later */}
+          {/*
+          <Route
+            path="/admin"
+            element={
+              <Protected allowedRoles={["admin"]}>
+                <div>Admin Dashboard</div>
+              </Protected>
+            }
+          />
+          */}
 
-          <Route path="signup" exact element={<SignUp />} />
-
+          {/* Fallback */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

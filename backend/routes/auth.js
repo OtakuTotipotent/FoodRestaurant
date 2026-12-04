@@ -1,6 +1,5 @@
 const express = require("express");
 const authController = require("../controllers/auth");
-const auth = require("../middlewares/auth");
 
 // init
 const router = express.Router();
@@ -12,7 +11,7 @@ router.post("/signup", authController.signup);
 router.post("/signin", authController.signin);
 
 // Logout or signout the user
-router.post("/signout", auth, authController.signout);
+router.post("/signout", authController.signout);
 
 // Refresh user tokens
 router.get("/refresh", authController.refresh);

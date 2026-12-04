@@ -1,14 +1,23 @@
 import { createSlice } from "@reduxjs/toolkit";
 
+// Initial States
 const initialState = {
   _id: null,
   fullname: "",
   username: "",
   email: "",
   role: null,
+
   auth: false,
+  authStatus: "checking",
 };
 
+const unauthenticatedState = {
+  ...initialState,
+  authStatus: "unauthenticated",
+};
+
+// User Slice
 export const userSlice = createSlice({
   name: "user",
   initialState,
@@ -23,10 +32,17 @@ export const userSlice = createSlice({
       state.username = username;
       state.email = email;
       state.role = role;
+
       state.auth = Boolean(auth);
+
+      state.authStatus = auth
+        ? "authenticated"
+        : "unauthenticated";
     },
 
-    resetUser: () => initialState,
+    resetUser: () => ({
+      ...unauthenticatedState,
+    }),
   },
 });
 

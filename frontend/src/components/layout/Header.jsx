@@ -32,7 +32,9 @@ const Header = () => {
   const menuRef = useRef();
   const dispatch = useDispatch();
 
-  const isAuthenticated = useSelector((state) => state.user.auth);
+  const { auth: isAuthenticated, authStatus } = useSelector(
+    (state) => state.user,
+  );
 
   const [darkMode, setDarkMode] = useState(() => {
     const saved = localStorage.getItem("theme");
@@ -216,7 +218,7 @@ const Header = () => {
             <FaUser />
           </button>
 
-          {isUserMenuOpen && (
+          {isUserMenuOpen && authStatus !== "checking" && (
             <div className="absolute right-2 mt-4 w-56 rounded-lg bg-blue-950 shadow-lg border border-gray-700/40 overflow-hidden grid z-40">
               {/* Global Search */}
               <button
