@@ -1,10 +1,10 @@
-import { Link } from "react-router-dom";
 import { FaArrowRight } from "react-icons/fa6";
 
-import ProductImage from "../common/ProductImage";
+import ProductImage from "./ProductImage";
+import PrimaryButton from "./PrimaryButton";
 import { getDishPriceLabel } from "../../utils/productPricing";
 
-const PopularDishCard = ({ dish }) => {
+const PopularCards = ({ dish }) => {
   return (
     <article className="group overflow-hidden rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-gray-700 dark:bg-gray-900">
       <ProductImage
@@ -23,15 +23,15 @@ const PopularDishCard = ({ dish }) => {
         <p className="mt-2 text-base font-semibold text-green-600">
           {getDishPriceLabel(dish)}
         </p>
-        <Link
+
+        <PrimaryButton
           to="/products"
-          className="mt-4 inline-flex items-center justify-center gap-2 rounded-md bg-blue-950 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"
-        >
-          Order now <FaArrowRight aria-hidden="true" />
-        </Link>
+          text="Order now"
+          icon={<FaArrowRight aria-hidden="true" />}
+        />
       </div>
     </article>
   );
 };
 
-export default PopularDishCard;
+export default PopularCards;

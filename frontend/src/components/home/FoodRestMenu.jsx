@@ -1,5 +1,6 @@
+import MenuCards from "../common/MenuCards";
 import SectionHeader from "../common/SectionHeader";
-import MenuCategoryCard from "./MenuCategoryCard";
+import CardSkeleton from "../common/CardSkeleton";
 
 const FoodRestMenu = ({
   categories = [],
@@ -15,24 +16,13 @@ const FoodRestMenu = ({
         <SectionHeader eyebrow="FoodRest Menu" title="Today's specials" />
 
         {isLoading ? (
-          <div className="grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 3 }, (_, index) => (
-              <div
-                key={index}
-                className="animate-pulse rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900"
-              >
-                <div className="h-36 rounded-md bg-gray-200 dark:bg-gray-700" />
-                <div className="mt-5 h-4 w-1/2 rounded bg-gray-200 dark:bg-gray-700" />
-                <div className="mt-3 h-5 w-2/3 rounded bg-gray-200 dark:bg-gray-700" />
-                <div className="mt-5 h-24 rounded bg-gray-100 dark:bg-gray-800" />
-                <div className="mt-4 h-10 w-32 rounded-md bg-gray-200 dark:bg-gray-700" />
-              </div>
-            ))}
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <CardSkeleton />
           </div>
         ) : categories.length > 0 ? (
           <div className="grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {categories.map(({ category, items }) => (
-              <MenuCategoryCard
+              <MenuCards
                 key={category.toLocaleLowerCase("en")}
                 category={category}
                 items={items}

@@ -1,10 +1,10 @@
-import { Link } from "react-router-dom";
 import { FaArrowRight } from "react-icons/fa6";
 
 import SectionHeader from "../common/SectionHeader";
+import SecondaryButton from "../common/SecondaryButton";
 
 const fieldClassName =
-  "min-w-0 rounded-md border border-transparent bg-gray-100 px-3 py-3 text-sm text-blue-950 outline-none transition placeholder:font-normal placeholder:text-gray-500 focus:border-green-600 focus:ring-2 focus:ring-green-600/20 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-500";
+  "min-w-0 rounded-md border border-transparent bg-gray-100 px-3 py-3 text-sm text-blue-950 outline-none transition placeholder:font-normal placeholder:text-gray-500 focus:ring-2 focus:ring-green-600/40 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-500";
 
 const OrderSection = () => {
   return (
@@ -15,9 +15,10 @@ const OrderSection = () => {
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
         <SectionHeader eyebrow="Order Now" title="Place your order" />
 
+        {/* Form */}
         <form
           onSubmit={(event) => event.preventDefault()}
-          className="grid gap-4 rounded-lg border border-gray-200 bg-white p-5 shadow-md dark:border-gray-700 dark:bg-gray-900 sm:grid-cols-2 sm:p-7"
+          className="grid gap-4 rounded-lg bg-white p-5 shadow dark:bg-gray-900 sm:grid-cols-2 sm:p-7"
         >
           <label className="grid gap-2 text-sm text-gray-600 dark:text-gray-300">
             Your Name
@@ -99,22 +100,22 @@ const OrderSection = () => {
             />
           </label>
 
+          {/* Buttons */}
           <div className="sm:col-span-2">
             <div className="flex flex-wrap items-center gap-4">
               <button
                 type="button"
                 disabled
                 title="Online ordering will be enabled when the order API is implemented."
-                className="cursor-not-allowed rounded-md bg-blue-950 px-6 py-3 text-sm font-semibold text-white opacity-60"
+                className="cursor-not-allowed rounded-md bg-green-600 px-6 py-3 text-sm font-semibold text-white opacity-60"
               >
                 Submit order
               </button>
-              <Link
+              <SecondaryButton
                 to="/products"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-green-600 transition hover:text-green-700"
-              >
-                Browse menu <FaArrowRight aria-hidden="true" />
-              </Link>
+                text="Browse menu"
+                icon={<FaArrowRight />}
+              />
             </div>
             <p className="mt-3 text-xs leading-5 text-gray-500 dark:text-gray-400">
               Online ordering is not connected yet. This form is a design

@@ -1,18 +1,9 @@
-import { Link } from "react-router-dom";
 import { FaArrowRight } from "react-icons/fa6";
 
+import PopularCards from "../common/PopularCards";
 import SectionHeader from "../common/SectionHeader";
-import PopularDishCard from "./PopularDishCard";
-
-const ProductCardSkeleton = () => (
-  <div className="animate-pulse rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
-    <div className="h-44 rounded-md bg-gray-200 dark:bg-gray-700" />
-    <div className="mx-auto mt-5 h-3 w-1/3 rounded bg-gray-200 dark:bg-gray-700" />
-    <div className="mx-auto mt-3 h-5 w-2/3 rounded bg-gray-200 dark:bg-gray-700" />
-    <div className="mx-auto mt-4 h-4 w-1/3 rounded bg-gray-200 dark:bg-gray-700" />
-    <div className="mx-auto mt-4 h-10 w-32 rounded-md bg-gray-200 dark:bg-gray-700" />
-  </div>
-);
+import CardSkeleton from "../common/CardSkeleton";
+import SecondaryButton from "../common/SecondaryButton";
 
 const PopularProducts = ({
   dishes = [],
@@ -29,14 +20,12 @@ const PopularProducts = ({
 
         {isLoading ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 3 }, (_, index) => (
-              <ProductCardSkeleton key={index} />
-            ))}
+            <CardSkeleton />
           </div>
         ) : dishes.length > 0 ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {dishes.map((dish) => (
-              <PopularDishCard
+              <PopularCards
                 key={dish.normalizedTitle || dish.title}
                 dish={dish}
               />
@@ -50,13 +39,12 @@ const PopularProducts = ({
           </p>
         )}
 
+        {/* Button */}
         <div className="mt-8 text-center">
-          <Link
+          <SecondaryButton
             to="/products"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-green-600 transition hover:text-green-700"
-          >
-            View all dishes <FaArrowRight aria-hidden="true" />
-          </Link>
+            icon={<FaArrowRight aria-hidden="true" />}
+          />
         </div>
       </div>
     </section>

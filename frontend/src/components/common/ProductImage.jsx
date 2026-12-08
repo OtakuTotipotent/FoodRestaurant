@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { FaUtensils } from "react-icons/fa6";
 
 const ProductImage = ({
@@ -8,22 +8,18 @@ const ProductImage = ({
   imageClassName = "",
   loading = "lazy",
 }) => {
-  const [hasError, setHasError] = useState(false);
-
-  useEffect(() => {
-    setHasError(false);
-  }, [src]);
+  const [failedSrc, setFailedSrc] = useState(null);
 
   return (
     <div
       className={`flex items-center justify-center overflow-hidden bg-gray-50 dark:bg-gray-800 ${className}`}
     >
-      {src && !hasError ? (
+      {src && failedSrc !== src ? (
         <img
           src={src}
           alt={alt || "FoodRest menu item"}
           loading={loading}
-          onError={() => setHasError(true)}
+          onError={() => setFailedSrc(src)}
           className={`h-full w-full object-contain p-3 ${imageClassName}`}
         />
       ) : (

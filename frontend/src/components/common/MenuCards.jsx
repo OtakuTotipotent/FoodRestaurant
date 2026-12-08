@@ -1,21 +1,19 @@
-import { Link } from "react-router-dom";
 import { FaArrowRight } from "react-icons/fa6";
 
-import ProductImage from "../common/ProductImage";
+import ProductImage from "./ProductImage";
+import PrimaryButton from "./PrimaryButton";
 import { getDishPriceLabel } from "../../utils/productPricing";
 
-const MenuCategoryCard = ({ category, items = [] }) => {
+const MenuCards = ({ category, items = [] }) => {
   const cover = items[0];
 
   return (
-    <article className="flex h-full flex-col rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-gray-700 dark:bg-gray-900">
-      <div className="relative">
-        <ProductImage
-          src={cover?.image}
-          alt={cover ? `${category} - ${cover.title}` : category}
-          className="h-36 w-full rounded-md bg-white dark:bg-gray-800"
-        />
-      </div>
+    <article className="group overflow-hidden rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-gray-700 dark:bg-gray-900">
+      <ProductImage
+        src={cover?.image}
+        alt={cover ? `${category} - ${cover.title}` : category}
+        className="h-36 w-full rounded-md bg-white dark:bg-gray-800"
+      />
 
       <div className="mt-4">
         <p className="text-xs font-bold uppercase tracking-wider text-green-600">
@@ -47,14 +45,13 @@ const MenuCategoryCard = ({ category, items = [] }) => {
         ))}
       </ul>
 
-      <Link
+      <PrimaryButton
         to="/products"
-        className="mt-auto inline-flex w-fit items-center gap-2 rounded-md bg-blue-950 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"
-      >
-        Order now <FaArrowRight aria-hidden="true" />
-      </Link>
+        text="Order now"
+        icon={<FaArrowRight aria-hidden="true" />}
+      />
     </article>
   );
 };
 
-export default MenuCategoryCard;
+export default MenuCards;

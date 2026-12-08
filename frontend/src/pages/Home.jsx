@@ -34,15 +34,14 @@ const Home = () => {
 
   return (
     <>
-      <HeroSection dishes={featuredDishes} isLoading={isLoading} />
-
       {error && (
-        <div className="bg-white px-4 py-4 dark:bg-gray-900 sm:px-8">
+        <div className="sticky top-20 mx-2 z-20">
           <div
             role="alert"
-            className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 dark:border-red-900/60 dark:bg-red-950/30 sm:flex-row sm:items-center"
+            className="flex flex-col justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 dark:border-red-900/60 dark:bg-red-950/30 sm:flex-row sm:items-center backdrop-blur-3xl"
           >
             <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
+
             <button
               type="button"
               onClick={refetch}
@@ -53,6 +52,8 @@ const Home = () => {
           </div>
         </div>
       )}
+
+      <HeroSection dishes={featuredDishes} isLoading={isLoading} />
 
       <PopularProducts
         dishes={popularDishes}
