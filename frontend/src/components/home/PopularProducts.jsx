@@ -43,6 +43,7 @@ const PopularProducts = ({
         <div className="mt-8 text-center">
           <SecondaryButton
             to="/products"
+            text="Explore dishes"
             icon={<FaArrowRight aria-hidden="true" />}
           />
         </div>

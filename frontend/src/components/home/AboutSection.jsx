@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   FaArrowRight,
   FaListUl,
@@ -10,6 +11,8 @@ import PizzaIllustration from "../common/PizzaIllustration";
 import PrimaryButton from "../common/PrimaryButton";
 
 const AboutSection = ({ categoryCount = 0, hasMultipleSizes = false }) => {
+  const [gifFailed, setGifFailed] = useState(false);
+
   return (
     <section
       id="about"
@@ -19,10 +22,22 @@ const AboutSection = ({ categoryCount = 0, hasMultipleSizes = false }) => {
         <SectionHeader eyebrow="About Us" title="Why choose us?" />
 
         <div className="grid items-center gap-8 md:grid-cols-2 md:gap-10">
+          {/* Image */}
           <div className="flex min-h-72.5 items-center justify-center overflow-hidden rounded-3xl bg-[#9aaa88] p-5 sm:min-h-97.5 sm:p-8">
-            <PizzaIllustration />
+            {!gifFailed ? (
+              <img
+                src="/pizza.gif"
+                alt="FoodRest food preparation and restaurant experience"
+                loading="lazy"
+                onError={() => setGifFailed(true)}
+                className="relative z-10 h-full w-full max-w-107.5 object-contain"
+              />
+            ) : (
+              <PizzaIllustration />
+            )}
           </div>
 
+          {/* Text */}
           <div>
             <h3 className="text-3xl font-bold leading-tight text-blue-950 dark:text-white sm:text-4xl">
               Pizza, Burgers &amp; More

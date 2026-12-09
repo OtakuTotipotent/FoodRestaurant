@@ -84,9 +84,9 @@ const OrderSection = () => {
             Your Address
             <textarea
               name="address"
-              rows="5"
+              rows={4}
               placeholder="Enter your address"
-              className={`${fieldClassName} resize-y`}
+              className={`${fieldClassName} min-h-32 max-h-56 resize-y overflow-y-auto`}
             />
           </label>
 
@@ -94,9 +94,9 @@ const OrderSection = () => {
             Your Message
             <textarea
               name="message"
-              rows="5"
+              rows={4}
               placeholder="Enter your message"
-              className={`${fieldClassName} resize-y`}
+              className={`${fieldClassName} min-h-32 max-h-56 resize-y overflow-y-auto`}
             />
           </label>
 
