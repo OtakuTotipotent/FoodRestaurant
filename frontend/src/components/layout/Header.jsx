@@ -26,9 +26,10 @@ import { resetUser } from "../../store/userSlice";
 import { getApiErrorMessage } from "../../utils/apiError";
 
 // Header Component
-const Header = () => {
+export default function Header() {
   const [isOpen, setIsOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const navMenuRef = useRef(null);
   const menuRef = useRef();
   const dispatch = useDispatch();
 
@@ -58,18 +59,31 @@ const Header = () => {
     }
   }, [darkMode]);
 
-  // User menu toggle
+  // Close menus
   useEffect(() => {
-    const closeMenu = (e) => {
-      if (menuRef.current && !menuRef.current.contains(e.target)) {
+    const handleOutsideInteraction = (event) => {
+      if (navMenuRef.current && !navMenuRef.current.contains(event.target)) {
+        setIsOpen(false);
+      }
+
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
         setIsUserMenuOpen(false);
       }
     };
 
-    document.addEventListener("mousedown", closeMenu);
+    const handleEscape = (event) => {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+        setIsUserMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handleOutsideInteraction);
+    document.addEventListener("keydown", handleEscape);
 
     return () => {
-      document.removeEventListener("mousedown", closeMenu);
+      document.removeEventListener("pointerdown", handleOutsideInteraction);
+      document.removeEventListener("keydown", handleEscape);
     };
   }, []);
 
@@ -103,7 +117,7 @@ const Header = () => {
       </NavLink>
 
       {/* Navbar */}
-      <div className="relative">
+      <div ref={navMenuRef} className="relative">
         {/* Desktop */}
         <ul className="hidden md:flex gap-0.5 md:gap-1 items-center">
           {nav_links.map((link) => (
@@ -127,15 +141,22 @@ const Header = () => {
 
         {/* Toggle */}
         <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="md:hidden text-2xl text-green-600 cursor-pointer"
+          type="button"
+          onClick={() => setIsOpen((current) => !current)}
+          aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={isOpen}
+          aria-controls="mobile-navigation"
+          className="md:hidden cursor-pointer text-2xl text-green-600"
         >
           {isOpen ? <FaXmark /> : <FaBars />}
         </button>
 
         {/* Mobile */}
         {isOpen && (
-          <ul className="md:hidden grid gap-1 p-2 absolute top-12 bg-green-600 dark:bg-gray-700 border border-gray-700/40 dark:border-green-600/40 rounded-lg w-64 -translate-x-1/2">
+          <ul
+            id="mobile-navigation"
+            className="md:hidden grid gap-1 p-2 absolute top-12 bg-green-600 dark:bg-gray-700 border border-gray-700/40 dark:border-green-600/40 rounded-lg w-64 -translate-x-1/2"
+          >
             {nav_links.map((link) => (
               <li key={link.path}>
                 <NavLink
@@ -297,6 +318,4 @@ const Header = () => {
       </div>
     </nav>
   );
-};
-
-export default Header;
+}

@@ -31,14 +31,8 @@ const HeroSection = ({ dishes = [], isLoading = false }) => {
   const currentDish =
     dishes.length > 0 ? dishes[activeSlide % dishes.length] : null;
 
-  // Reset the active slide when the available dishes change
   useEffect(() => {
-    setActiveSlide(0);
-  }, [dishes.length]);
-
-  // Automatic carousel
-  useEffect(() => {
-    if (dishes.length < 2) return undefined;
+    if (dishes.length < 2) return;
 
     const intervalId = window.setInterval(() => {
       setActiveSlide((current) => (current + 1) % dishes.length);
