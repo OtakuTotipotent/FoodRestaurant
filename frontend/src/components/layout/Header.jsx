@@ -93,7 +93,7 @@ const Header = () => {
 
   // Header Markup
   return (
-    <nav className="fixed top-0 left-0 right-0 px-4 py-3 flex items-center justify-between z-50 backdrop-blur-xl shadow-md shadow-gray-100 dark:shadow-gray-950/30">
+    <nav className="fixed top-0 left-0 right-0 px-4 py-3 flex items-center justify-between z-50 backdrop-blur-xl">
       {/* Logo */}
       <NavLink
         to="/"
