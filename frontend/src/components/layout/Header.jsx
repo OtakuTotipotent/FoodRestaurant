@@ -37,6 +37,10 @@ export default function Header() {
     (state) => state.user,
   );
 
+  const cartItemCount = useSelector((state) =>
+    state.cart.items.reduce((total, item) => total + item.quantity, 0),
+  );
+
   const [darkMode, setDarkMode] = useState(() => {
     const saved = localStorage.getItem("theme");
 
@@ -217,8 +221,9 @@ export default function Header() {
             {/* Cart */}
             <NavLink
               to="/cart"
+              aria-label={`Shopping cart with ${cartItemCount} items`}
               className={({ isActive }) =>
-                `h-10 w-10 rounded-full hidden md:flex items-center justify-center transition-transform ${
+                `h-10 w-10 rounded-full hidden md:flex items-center justify-center transition-transform relative ${
                   isActive
                     ? "bg-green-600 text-white rotate-12"
                     : "bg-gray-200 dark:bg-gray-700 text-green-600 hover:bg-green-600 hover:text-white hover:rotate-12"
@@ -226,6 +231,12 @@ export default function Header() {
               }
             >
               <FaCartShopping />
+
+              {cartItemCount > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                  {cartItemCount > 99 ? "99+" : cartItemCount}
+                </span>
+              )}
             </NavLink>
           </>
         )}
@@ -284,7 +295,7 @@ export default function Header() {
                     className="px-4 py-3 text-white hover:bg-green-600 flex md:hidden items-center gap-4 cursor-pointer"
                   >
                     <FaCartShopping />
-                    Cart
+                    Cart ({cartItemCount})
                   </NavLink>
 
                   <NavLink
