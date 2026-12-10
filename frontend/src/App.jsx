@@ -4,6 +4,7 @@ import About from "./pages/About";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
 import Products from "./pages/Products";
+import Cart from "./pages/Cart";
 
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
@@ -32,6 +33,14 @@ function App() {
           <Route path="/signup" element={<SignUp />} />
 
           {/* Authenticated routes */}
+          <Route
+            path="/cart"
+            element={
+              <Protected>
+                <Cart />
+              </Protected>
+            }
+          />
 
           <Route
             path="/order"
