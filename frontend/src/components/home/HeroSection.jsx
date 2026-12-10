@@ -43,7 +43,7 @@ const HeroSection = ({ dishes = [], isLoading = false }) => {
 
   return (
     <section id="home" aria-label="FoodRest featured dishes">
-      <div className="mx-auto grid min-h-107.5 max-w-7xl items-center gap-6 px-5 py-10 sm:px-8 sm:py-12 md:grid-cols-2 md:gap-10 md:py-14 lg:px-12">
+      <div className="mx-auto max-w-7xl grid min-h-107.5 items-center gap-6 px-5 py-10 sm:px-8 sm:py-12 md:grid-cols-2 md:gap-10 md:py-14 lg:px-12">
         {/* Text */}
         <div className="order-2 md:order-1">
           {currentDish ? (

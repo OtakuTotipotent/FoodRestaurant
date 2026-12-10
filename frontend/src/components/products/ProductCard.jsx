@@ -1,0 +1,187 @@
+/* eslint-disable react-hooks/set-state-in-effect */
+import { useEffect, useMemo, useState } from "react";
+import { useDispatch } from "react-redux";
+import { FaCartPlus, FaMinus, FaPlus } from "react-icons/fa6";
+
+import ProductImage from "../common/ProductImage";
+import { addToCart } from "../../store/cartSlice";
+import { formatPrice } from "../../utils/productPricing";
+
+const ProductCard = ({ dish }) => {
+  const dispatch = useDispatch();
+
+  const availableVariants = useMemo(
+    () =>
+      dish.variants.filter(
+        (variant) =>
+          variant.isAvailable !== false && Number(variant.quantity) > 0,
+      ),
+    [dish.variants],
+  );
+
+  const [selectedVariantId, setSelectedVariantId] = useState(
+    String(availableVariants[0]?._id ?? dish.variants[0]?._id ?? ""),
+  );
+
+  const [selectedQuantity, setSelectedQuantity] = useState(1);
+
+  const selectedVariant =
+    dish.variants.find(
+      (variant) => String(variant._id) === selectedVariantId,
+    ) ||
+    availableVariants[0] ||
+    dish.variants[0];
+
+  const stock = Math.max(0, Math.floor(Number(selectedVariant?.quantity) || 0));
+
+  const canAddToCart =
+    selectedVariant && selectedVariant.isAvailable !== false && stock > 0;
+
+  useEffect(() => {
+    const preferredVariant = availableVariants[0] || dish.variants[0];
+
+    setSelectedVariantId(String(preferredVariant?._id || ""));
+  }, [availableVariants, dish.variants]);
+
+  useEffect(() => {
+    setSelectedQuantity(1);
+  }, [selectedVariantId]);
+
+  const handleAddToCart = () => {
+    if (!canAddToCart) return;
+
+    dispatch(
+      addToCart({
+        productId: selectedVariant._id,
+        title: dish.title,
+        category: dish.category,
+        size: selectedVariant.size,
+        price: selectedVariant.price,
+        image: selectedVariant.image || dish.image,
+        stock,
+        quantity: selectedQuantity,
+      }),
+    );
+  };
+
+  const isOutOfStock = !canAddToCart;
+
+  return (
+    <article className="group flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-gray-700 dark:bg-gray-900">
+      <div className="relative">
+        <ProductImage
+          src={selectedVariant?.image || dish.image}
+          alt={dish.title}
+          className="h-48 w-full rounded-md bg-gray-50 dark:bg-gray-800"
+        />
+
+        <span
+          className={`absolute left-2 top-2 rounded-full px-3 py-1 text-xs font-semibold ${
+            isOutOfStock
+              ? "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300"
+              : "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300"
+          }`}
+        >
+          {isOutOfStock ? "Unavailable" : "Available"}
+        </span>
+      </div>
+
+      <div className="flex flex-1 flex-col pt-4">
+        <p className="text-xs font-semibold uppercase tracking-wider text-green-600">
+          {dish.category}
+        </p>
+
+        <h3 className="mt-1 text-lg font-semibold text-blue-950 dark:text-white">
+          {dish.title}
+        </h3>
+
+        <p className="mt-2 line-clamp-2 min-h-10 text-sm leading-5 text-gray-600 dark:text-gray-300">
+          {dish.description}
+        </p>
+
+        <div className="mt-4 grid gap-2">
+          <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">
+            Select size
+            <select
+              value={selectedVariantId}
+              onChange={(event) => setSelectedVariantId(event.target.value)}
+              className="mt-1 w-full rounded-md border border-gray-200 bg-gray-100 px-3 py-2 text-sm text-blue-950 outline-none focus:ring-2 focus:ring-green-600/40 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+            >
+              {dish.variants.map((variant) => {
+                const available =
+                  variant.isAvailable !== false && Number(variant.quantity) > 0;
+
+                return (
+                  <option
+                    key={variant._id}
+                    value={variant._id}
+                    disabled={!available}
+                  >
+                    {variant.size} — {formatPrice(variant.price)}
+                    {!available ? " (Unavailable)" : ""}
+                  </option>
+                );
+              })}
+            </select>
+          </label>
+        </div>
+
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <span className="text-lg font-bold text-green-600">
+            {selectedVariant
+              ? formatPrice(selectedVariant.price)
+              : "Unavailable"}
+          </span>
+
+          <span className="text-xs text-gray-500 dark:text-gray-400">
+            {isOutOfStock ? "Out of stock" : `${stock} available`}
+          </span>
+        </div>
+
+        <div className="mt-4 flex items-center gap-3">
+          <div className="flex items-center gap-3 rounded-md bg-gray-100 px-2 py-1.5 dark:bg-gray-800">
+            <button
+              type="button"
+              onClick={() =>
+                setSelectedQuantity((quantity) => Math.max(1, quantity - 1))
+              }
+              disabled={selectedQuantity <= 1 || isOutOfStock}
+              aria-label="Decrease quantity"
+              className="text-green-600 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <FaMinus />
+            </button>
+
+            <span className="min-w-4 text-center text-sm font-semibold text-blue-950 dark:text-white">
+              {selectedQuantity}
+            </span>
+
+            <button
+              type="button"
+              onClick={() =>
+                setSelectedQuantity((quantity) => Math.min(stock, quantity + 1))
+              }
+              disabled={selectedQuantity >= stock || isOutOfStock}
+              aria-label="Increase quantity"
+              className="text-green-600 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <FaPlus />
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            disabled={isOutOfStock}
+            className="flex flex-1 items-center justify-center gap-2 rounded-md bg-green-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <FaCartPlus aria-hidden="true" />
+            Add to cart
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+};
+
+export default ProductCard;
