@@ -4,18 +4,44 @@
 
 ## Tech Stack
 
-- ReactJS
-- Tailwindcss (styling)
-- Yup & Formik (input validations)
-- Redux Toolkit (state management)
+- React 19
+- Vite
+- Tailwind CSS v4
+- React Router
+- Redux Toolkit
+- React Redux
+- Axios
+- Formik
+- Yup
+- React Icons
+
+## Project Structure
+
+```tree
+src/
+├── api/              # Axios instance and API modules
+├── components/       # Reusable UI components
+│   ├── auth/
+│   ├── common/
+│   ├── home/
+│   ├── layout/
+│   └── products/
+├── hooks/            # Reusable React hooks
+├── pages/            # Route-level pages
+├── schemas/          # Form validation schemas
+├── store/            # Redux state management
+└── utils/            # Reusable utilities
+```
 
 ## Prerequisites
 
-- Node.js and npm
+- Node.js
+- npm
+- FoodRest backend running locally or accessible through its API URL
 
 ## Setup
 
-- Install dependencies from the backend directory:
+- Install dependencies from the frontend directory:
 
 ```bash
 npm install
