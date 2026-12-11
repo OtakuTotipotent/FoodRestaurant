@@ -28,7 +28,7 @@ const CartPage = () => {
     <>
       {/* header */}
       <section className="mb-8 mx-auto max-w-5xl px-5 sm:px-8">
-        <p className="text-sm font-semibold dark:text-whit">Your Selection</p>
+        <p className="text-sm font-semibold dark:text-white">Your Selection</p>
 
         <h1 className="mt-1 text-3xl font-bold text-green-600">
           Shopping cart
@@ -165,14 +165,12 @@ const CartPage = () => {
               checkout.
             </p>
 
-            <button
-              type="button"
-              disabled
-              className="mt-6 w-full cursor-not-allowed rounded-md bg-green-600 px-4 py-3 text-sm font-semibold text-white opacity-50"
-              title="Checkout will be available when order creation is implemented."
+            <Link
+              to="/checkout"
+              className="mt-6 block w-full rounded-md bg-green-600 px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-green-700"
             >
-              Checkout unavailable
-            </button>
+              Proceed to checkout
+            </Link>
 
             <Link
               to="/products"

@@ -7,14 +7,18 @@ export const createOrder = async (data) => {
 };
 
 // Get current user's orders
-export const getMyOrders = async (params = {}) => {
-  const response = await api.get("/orders/mine", { params });
+export const getMyOrders = async (params = {}, config = {}) => {
+  const response = await api.get("/orders/mine", {
+    ...config,
+    params,
+  });
+
   return response.data;
 };
 
 // Get one order
-export const getOrderById = async (id) => {
-  const response = await api.get(`/orders/${id}`);
+export const getOrderById = async (id, config = {}) => {
+  const response = await api.get(`/orders/${id}`, config);
   return response.data;
 };
 
@@ -25,8 +29,12 @@ export const cancelOrder = async (id) => {
 };
 
 // Admin: get all orders
-export const getAllOrders = async (params = {}) => {
-  const response = await api.get("/orders", { params });
+export const getAllOrders = async (params = {}, config = {}) => {
+  const response = await api.get("/orders", {
+    ...config,
+    params,
+  });
+
   return response.data;
 };
 

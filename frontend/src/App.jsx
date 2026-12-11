@@ -5,6 +5,8 @@ import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
 import Products from "./pages/Products";
 import Cart from "./pages/Cart";
+import Checkout from "./pages/Checkout";
+import Orders from "./pages/Orders";
 
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
@@ -22,9 +24,12 @@ function App() {
       <main className="mt-16 py-2 min-h-96">
         <Routes>
           {/* Public routes */}
+
           <Route path="/" element={<Home />} />
 
           <Route path="/products" element={<Products />} />
+
+          <Route path="/cart" element={<Cart />} />
 
           <Route path="/about" element={<About />} />
 
@@ -33,20 +38,21 @@ function App() {
           <Route path="/signup" element={<SignUp />} />
 
           {/* Authenticated routes */}
+
           <Route
-            path="/cart"
+            path="/checkout"
             element={
               <Protected>
-                <Cart />
+                <Checkout />
               </Protected>
             }
           />
 
           <Route
-            path="/order"
+            path="/orders"
             element={
               <Protected>
-                <div>Your Order</div>
+                <Orders />
               </Protected>
             }
           />

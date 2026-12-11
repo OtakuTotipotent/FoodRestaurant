@@ -94,7 +94,7 @@ export default function Header() {
   const nav_links = [
     { icon: <FaHouse />, name: "Home", path: "/" },
     { icon: <FaBucket />, name: "Products", path: "/products" },
-    { icon: <FaRoad />, name: "Order", path: "/order" },
+    { icon: <FaRoad />, name: "Order", path: "/orders" },
     { icon: <FaWebAwesome />, name: "About", path: "/about" },
   ];
 
