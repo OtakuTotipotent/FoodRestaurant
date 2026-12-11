@@ -5,6 +5,7 @@ const { PORT } = require("./configs/index");
 const connectDB = require("./utils/database");
 const authRouter = require("./routes/auth");
 const productRouter = require("./routes/product");
+const orderRouter = require("./routes/order");
 const errorHandler = require("./middlewares/errorHandler");
 
 // cors
@@ -27,6 +28,7 @@ app.get("/", (req, res) => {
 });
 app.use("/auth", authRouter);
 app.use("/products", productRouter);
+app.use("/orders", orderRouter);
 
 // middlewares
 app.use(errorHandler);
