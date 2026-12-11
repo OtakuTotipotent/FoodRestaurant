@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useFormik } from "formik";
 import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { signup } from "../api/auth";
 import { setUser } from "../store/userSlice";
 import signupSchema from "../schemas/signup";
@@ -13,6 +13,7 @@ import TextInput from "../components/common/TextInput";
 const SignUp = () => {
   // variables
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch();
   const [error, setError] = useState("");
 
@@ -58,7 +59,9 @@ const SignUp = () => {
         );
 
         // Redirect
-        navigate("/");
+        navigate(location.state?.from || "/", {
+          replace: true,
+        });
       } catch (error) {
         setError(
           getApiErrorMessage(
@@ -152,7 +155,11 @@ const SignUp = () => {
         <span className="flex gap-2">
           Already have an account?
           <button
-            onClick={() => navigate("/signin")}
+            onClick={() =>
+              navigate("/signin", {
+                state: location.state,
+              })
+            }
             className="text-green-600 hover:underline font-medium cursor-pointer"
           >
             Signin

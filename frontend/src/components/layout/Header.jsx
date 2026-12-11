@@ -202,43 +202,41 @@ export default function Header() {
           {darkMode ? <FaSun /> : <FaMoon />}
         </button>
 
+        {/* Cart */}
+        <NavLink
+          to="/cart"
+          aria-label={`Shopping cart with ${cartItemCount} items`}
+          className={({ isActive }) =>
+            `relative hidden h-10 w-10 items-center justify-center rounded-full transition-transform md:flex ${
+              isActive
+                ? "rotate-12 bg-green-600 text-white"
+                : "bg-gray-200 text-green-600 hover:rotate-12 hover:bg-green-600 hover:text-white dark:bg-gray-700"
+            }`
+          }
+        >
+          <FaCartShopping />
+
+          {cartItemCount > 0 && (
+            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+              {cartItemCount > 99 ? "99+" : cartItemCount}
+            </span>
+          )}
+        </NavLink>
+
+        {/* Favorites */}
         {isAuthenticated && (
-          <>
-            {/* Favorites */}
-            <NavLink
-              to="/favorites"
-              className={({ isActive }) =>
-                `h-10 w-10 rounded-full hidden md:flex items-center justify-center transition-transform ${
-                  isActive
-                    ? "bg-green-600 text-white rotate-12"
-                    : "bg-gray-200 dark:bg-gray-700 text-green-600 hover:bg-green-600 hover:text-white hover:rotate-12"
-                }`
-              }
-            >
-              <FaHeart />
-            </NavLink>
-
-            {/* Cart */}
-            <NavLink
-              to="/cart"
-              aria-label={`Shopping cart with ${cartItemCount} items`}
-              className={({ isActive }) =>
-                `h-10 w-10 rounded-full hidden md:flex items-center justify-center transition-transform relative ${
-                  isActive
-                    ? "bg-green-600 text-white rotate-12"
-                    : "bg-gray-200 dark:bg-gray-700 text-green-600 hover:bg-green-600 hover:text-white hover:rotate-12"
-                }`
-              }
-            >
-              <FaCartShopping />
-
-              {cartItemCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
-                  {cartItemCount > 99 ? "99+" : cartItemCount}
-                </span>
-              )}
-            </NavLink>
-          </>
+          <NavLink
+            to="/favorites"
+            className={({ isActive }) =>
+              `h-10 w-10 rounded-full hidden md:flex items-center justify-center transition-transform ${
+                isActive
+                  ? "bg-green-600 text-white rotate-12"
+                  : "bg-gray-200 dark:bg-gray-700 text-green-600 hover:bg-green-600 hover:text-white hover:rotate-12"
+              }`
+            }
+          >
+            <FaHeart />
+          </NavLink>
         )}
 
         {/* User Menu */}
@@ -270,6 +268,15 @@ export default function Header() {
                 Theme
               </button>
 
+              {/* Cart */}
+              <NavLink
+                to="/cart"
+                className="flex items-center gap-4 px-4 py-3 text-white hover:bg-green-600 md:hidden"
+              >
+                <FaCartShopping />
+                Cart ({cartItemCount})
+              </NavLink>
+
               {!isAuthenticated ? (
                 <>
                   <NavLink
@@ -290,14 +297,6 @@ export default function Header() {
                 </>
               ) : (
                 <>
-                  <NavLink
-                    to="cart"
-                    className="px-4 py-3 text-white hover:bg-green-600 flex md:hidden items-center gap-4 cursor-pointer"
-                  >
-                    <FaCartShopping />
-                    Cart ({cartItemCount})
-                  </NavLink>
-
                   <NavLink
                     to="favorites"
                     className="px-4 py-3 text-white hover:bg-green-600 flex md:hidden items-center gap-4 cursor-pointer"

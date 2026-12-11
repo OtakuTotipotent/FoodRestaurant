@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useFormik } from "formik";
 import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import TextInput from "../components/common/TextInput";
 import signinSchema from "../schemas/signin";
 import { signin } from "../api/auth";
@@ -13,6 +13,7 @@ const SignIn = () => {
   // Variables
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const [error, setError] = useState("");
 
   // Get Values
@@ -52,7 +53,9 @@ const SignIn = () => {
         );
 
         // Redirect
-        navigate("/");
+        navigate(location.state?.from || "/", {
+          replace: true,
+        });
       } catch (error) {
         setError(
           getApiErrorMessage(error, "Unable to sign in. Please try again."),
@@ -105,7 +108,11 @@ const SignIn = () => {
         <span className="flex gap-2">
           Don't have an account?
           <button
-            onClick={() => navigate("/signup")}
+            onClick={() =>
+              navigate("/signup", {
+                state: location.state,
+              })
+            }
             className="text-green-600 hover:underline font-medium cursor-pointer"
           >
             Signup
