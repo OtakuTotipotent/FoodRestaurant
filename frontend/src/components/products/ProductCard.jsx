@@ -4,7 +4,6 @@ import { useDispatch } from "react-redux";
 import { FaCartPlus, FaMinus, FaPlus } from "react-icons/fa6";
 
 import ProductImage from "../common/ProductImage";
-import SimpleButton from "../common/SimpleButton";
 import { addToCart } from "../../store/cartSlice";
 import { formatPrice } from "../../utils/productPricing";
 
@@ -175,14 +174,15 @@ const ProductCard = ({ dish }) => {
             </button>
           </div>
 
-          <SimpleButton
+          <button
             type="button"
-            text="Add to cart"
-            onClick={handleAddToCart}
             disabled={isOutOfStock}
-            icon={<FaCartPlus aria-hidden="true" />}
-            className="flex-1"
-          />
+            onClick={handleAddToCart}
+            className="flex flex-1 items-center justify-center gap-2 rounded-md bg-green-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-green-600/80 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+          >
+            Add to cart
+            <FaCartPlus aria-hidden="true" />
+          </button>
         </div>
       </div>
     </article>
