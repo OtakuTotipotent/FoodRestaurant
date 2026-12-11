@@ -4,6 +4,7 @@ import { useDispatch } from "react-redux";
 import { FaCartPlus, FaMinus, FaPlus } from "react-icons/fa6";
 
 import ProductImage from "../common/ProductImage";
+import SimpleButton from "../common/SimpleButton";
 import { addToCart } from "../../store/cartSlice";
 import { formatPrice } from "../../utils/productPricing";
 
@@ -67,12 +68,13 @@ const ProductCard = ({ dish }) => {
   const isOutOfStock = !canAddToCart;
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-gray-700 dark:bg-gray-900">
+    <article className="group flex flex-col overflow-hidden rounded-lg bg-gray-200 p-4 shadow-sm transition duration-300 dark:bg-gray-800 border border-transparent hover:border-green-600/50">
+      {/* Image */}
       <div className="relative">
         <ProductImage
           src={selectedVariant?.image || dish.image}
           alt={dish.title}
-          className="h-48 w-full rounded-md bg-gray-50 dark:bg-gray-800"
+          className="h-48 w-full rounded-md bg-white dark:bg-gray-900"
         />
 
         <span
@@ -86,12 +88,13 @@ const ProductCard = ({ dish }) => {
         </span>
       </div>
 
+      {/* Details & Action */}
       <div className="flex flex-1 flex-col pt-4">
-        <p className="text-xs font-semibold uppercase tracking-wider text-green-600">
+        <p className="text-xs font-semibold uppercase tracking-wider text-blue-950 dark:text-white">
           {dish.category}
         </p>
 
-        <h3 className="mt-1 text-lg font-semibold text-blue-950 dark:text-white">
+        <h3 className="mt-1 text-lg font-semibold text-green-600">
           {dish.title}
         </h3>
 
@@ -99,13 +102,14 @@ const ProductCard = ({ dish }) => {
           {dish.description}
         </p>
 
+        {/* Selector */}
         <div className="mt-4 grid gap-2">
-          <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">
+          <label className="text-xs font-semibold text-gray-600 dark:text-gray-300 cursor-pointer">
             Select size
             <select
               value={selectedVariantId}
               onChange={(event) => setSelectedVariantId(event.target.value)}
-              className="mt-1 w-full rounded-md border border-gray-200 bg-gray-100 px-3 py-2 text-sm text-blue-950 outline-none focus:ring-2 focus:ring-green-600/40 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              className="mt-1 w-full rounded-md border border-gray-200 bg-gray-100 px-3 py-2 text-sm text-blue-950 outline-none focus:ring-1 focus:ring-green-600/40 dark:border-gray-700 dark:bg-gray-800 dark:text-white cursor-pointer"
             >
               {dish.variants.map((variant) => {
                 const available =
@@ -126,8 +130,9 @@ const ProductCard = ({ dish }) => {
           </label>
         </div>
 
+        {/* Pricing */}
         <div className="mt-4 flex items-center justify-between gap-3">
-          <span className="text-lg font-bold text-green-600">
+          <span className="text-md font-bold text-green-600">
             {selectedVariant
               ? formatPrice(selectedVariant.price)
               : "Unavailable"}
@@ -138,6 +143,7 @@ const ProductCard = ({ dish }) => {
           </span>
         </div>
 
+        {/* Buttons */}
         <div className="mt-4 flex items-center gap-3">
           <div className="flex items-center gap-3 rounded-md bg-gray-100 px-2 py-1.5 dark:bg-gray-800">
             <button
@@ -147,7 +153,7 @@ const ProductCard = ({ dish }) => {
               }
               disabled={selectedQuantity <= 1 || isOutOfStock}
               aria-label="Decrease quantity"
-              className="text-green-600 disabled:cursor-not-allowed disabled:opacity-40"
+              className="text-green-600 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
             >
               <FaMinus />
             </button>
@@ -163,21 +169,20 @@ const ProductCard = ({ dish }) => {
               }
               disabled={selectedQuantity >= stock || isOutOfStock}
               aria-label="Increase quantity"
-              className="text-green-600 disabled:cursor-not-allowed disabled:opacity-40"
+              className="text-green-600 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
             >
               <FaPlus />
             </button>
           </div>
 
-          <button
+          <SimpleButton
             type="button"
+            text="Add to cart"
             onClick={handleAddToCart}
             disabled={isOutOfStock}
-            className="flex flex-1 items-center justify-center gap-2 rounded-md bg-green-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <FaCartPlus aria-hidden="true" />
-            Add to cart
-          </button>
+            icon={<FaCartPlus aria-hidden="true" />}
+            className="flex-1"
+          />
         </div>
       </div>
     </article>

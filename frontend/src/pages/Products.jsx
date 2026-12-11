@@ -90,11 +90,11 @@ const ProductsPage = () => {
 
       {/* Heading */}
       <section className="my-8 text-center">
-        <p className="text-sm font-semibold tracking-wide text-green-600 sm:text-base">
+        <p className="text-sm font-semibold tracking-wide text-blue-950 dark:text-white sm:text-base">
           FoodRest Menu
         </p>
 
-        <h1 className="mt-1 text-3xl font-bold uppercase tracking-wide text-blue-950 dark:text-white sm:text-4xl">
+        <h1 className="mt-1 text-3xl font-bold uppercase tracking-wide text-green-600 sm:text-4xl">
           Explore our products
         </h1>
 
@@ -164,13 +164,13 @@ const ProductsPage = () => {
 
       {/* Result count */}
       {!isLoading && !error && (
-        <p className="mt-6 text-sm text-gray-500 dark:text-gray-400">
+        <p className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12 mt-6 text-sm text-gray-500 dark:text-gray-400">
           Showing {filteredDishes.length} of {dishes.length} dishes
         </p>
       )}
 
       {/* Products */}
-      <section className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12 mt-5 grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12 my-6 grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {isLoading ? (
           <CardSkeleton />
         ) : filteredDishes.length > 0 ? (
