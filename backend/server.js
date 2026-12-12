@@ -6,6 +6,7 @@ const connectDB = require("./utils/database");
 const authRouter = require("./routes/auth");
 const productRouter = require("./routes/product");
 const orderRouter = require("./routes/order");
+const adminRouter = require("./routes/admin");
 const errorHandler = require("./middlewares/errorHandler");
 
 // cors
@@ -29,6 +30,7 @@ app.get("/", (req, res) => {
 app.use("/auth", authRouter);
 app.use("/products", productRouter);
 app.use("/orders", orderRouter);
+app.use("/admin", adminRouter);
 
 // middlewares
 app.use(errorHandler);
