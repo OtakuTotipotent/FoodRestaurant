@@ -20,7 +20,7 @@ import {
   FaRoad,
   FaSun,
   FaMoon,
-  FaGaugeHigh,
+  FaUserShield,
 } from "react-icons/fa6";
 import { signout } from "../../api/auth";
 import { resetUser } from "../../store/userSlice";
@@ -242,23 +242,6 @@ export default function Header() {
           </NavLink>
         )}
 
-        {/* Admin */}
-        {isAuthenticated && role === "admin" && (
-          <NavLink
-            to="/admin"
-            className={({ isActive }) =>
-              `hidden md:flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold transition ${
-                isActive
-                  ? "bg-green-600 text-white"
-                  : "text-green-600 hover:bg-green-600 hover:text-white"
-              }`
-            }
-          >
-            <FaGaugeHigh />
-            Admin
-          </NavLink>
-        )}
-
         {/* User Menu */}
         <div ref={menuRef} className="relative">
           <button
@@ -326,11 +309,11 @@ export default function Header() {
                   </NavLink>
 
                   <NavLink
-                    to="settings"
+                    to="account"
                     className="px-4 py-3 text-white hover:bg-green-600 flex items-center gap-4 cursor-pointer"
                   >
                     <FaGear />
-                    Settings
+                    Account
                   </NavLink>
 
                   {role === "admin" && (
@@ -338,8 +321,8 @@ export default function Header() {
                       to="/admin"
                       className="px-4 py-3 text-white hover:bg-green-600 flex items-center gap-4 cursor-pointer"
                     >
-                      <FaGaugeHigh />
-                      Admin Dashboard
+                      <FaUserShield />
+                      Administration
                     </NavLink>
                   )}
 

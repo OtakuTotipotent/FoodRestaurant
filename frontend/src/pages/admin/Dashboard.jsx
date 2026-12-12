@@ -6,8 +6,8 @@ import {
   FaClipboardList,
   FaClock,
   FaUsers,
-  FaMoneyBillWave,
   FaRotateRight,
+  FaDollarSign,
 } from "react-icons/fa6";
 
 import { getDashboardStats } from "../../api/admin";
@@ -136,7 +136,7 @@ const Dashboard = () => {
       title: "Delivered revenue",
       value: formatPrice(summary?.deliveredRevenue ?? 0),
       caption: "Revenue from delivered orders only",
-      icon: FaMoneyBillWave,
+      icon: FaDollarSign,
     },
   ];
 
@@ -145,9 +145,11 @@ const Dashboard = () => {
       {/* Page heading */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold text-green-600">Overview</p>
+          <p className="text-sm font-semibold text-blue-950 dark:text-white">
+            Overview
+          </p>
 
-          <h1 className="mt-1 text-2xl font-bold text-blue-950 dark:text-white sm:text-3xl">
+          <h1 className="mt-1 text-2xl font-bold text-green-600 sm:text-3xl">
             Dashboard
           </h1>
 
@@ -160,7 +162,7 @@ const Dashboard = () => {
           type="button"
           onClick={refetch}
           disabled={isLoading}
-          className="inline-flex items-center gap-2 rounded-md border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-600 transition hover:border-green-600 hover:text-green-600 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+          className="inline-flex items-center gap-2 rounded-md border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-600 transition hover:border-green-600/50 hover:text-green-600 disabled:opacity-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 cursor-pointer"
         >
           <FaRotateRight className={isLoading ? "animate-spin" : ""} />
           Refresh
@@ -219,11 +221,9 @@ const Dashboard = () => {
       {dashboard && (
         <div className="grid items-start gap-6 xl:grid-cols-2">
           {/* Order status distribution */}
-          <section className="rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-900">
+          <section className="rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
             <div className="mb-6">
-              <h2 className="font-semibold text-blue-950 dark:text-white">
-                Order status
-              </h2>
+              <h2 className="font-semibold text-green-600">Order status</h2>
 
               <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                 Distribution across all orders
@@ -262,8 +262,8 @@ const Dashboard = () => {
           </section>
 
           {/* Best-selling products */}
-          <section className="rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-900">
-            <h2 className="font-semibold text-blue-950 dark:text-white">
+          <section className="rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
+            <h2 className="font-semibold text-green-600">
               Best-selling products
             </h2>
 
@@ -320,10 +320,8 @@ const Dashboard = () => {
       )}
 
       {/* Recent orders */}
-      <section className="rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-900">
-        <h2 className="font-semibold text-blue-950 dark:text-white">
-          Recent orders
-        </h2>
+      <section className="rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
+        <h2 className="font-semibold text-green-600">Recent orders</h2>
 
         <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
           Latest eight customer orders
@@ -348,7 +346,7 @@ const Dashboard = () => {
                     key={order._id}
                     className="border-b border-gray-100 last:border-0 dark:border-gray-800"
                   >
-                    <td className="py-4 font-semibold text-blue-950 dark:text-white">
+                    <td className="py-4 text-green-600">
                       #{String(order._id).slice(-8).toUpperCase()}
                     </td>
 

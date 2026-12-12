@@ -1,13 +1,13 @@
 import { NavLink, Link } from "react-router-dom";
 
-import { FaGaugeHigh, FaUtensils, FaArrowLeft, FaXmark } from "react-icons/fa6";
+import { FaUtensils, FaArrowLeft, FaXmark, FaChartBar } from "react-icons/fa6";
 
 const Sidebar = ({ isOpen, onClose }) => {
   const navigation = [
     {
       title: "Dashboard",
       path: "/admin",
-      icon: FaGaugeHigh,
+      icon: FaChartBar,
       end: true,
     },
   ];
@@ -24,12 +24,12 @@ const Sidebar = ({ isOpen, onClose }) => {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-gray-200 bg-white transition-transform duration-300 dark:border-gray-700 dark:bg-gray-900 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-gray-200 bg-white transition-transform duration-300 dark:border-gray-800 dark:bg-gray-900/20 backdrop-blur-lg ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         } lg:translate-x-0`}
       >
         {/* Logo */}
-        <div className="flex h-16 items-center justify-between border-b border-gray-200 px-5 dark:border-gray-700">
+        <div className="flex h-16 items-center justify-between border-b border-gray-200 pl-5 dark:border-gray-800">
           <Link
             to="/"
             className="flex items-center gap-2 text-xl font-semibold text-blue-950 dark:text-white"
@@ -42,7 +42,7 @@ const Sidebar = ({ isOpen, onClose }) => {
             type="button"
             onClick={onClose}
             aria-label="Close sidebar"
-            className="text-xl text-gray-500 lg:hidden"
+            className="h-8 w-8 bg-gray-200 dark:bg-gray-800 text-green-600 hover:bg-green-600 hover:text-white hover:rotate-12 text-lg rounded-full mr-4 flex items-center justify-center lg:hidden cursor-pointer"
           >
             <FaXmark />
           </button>
@@ -50,11 +50,11 @@ const Sidebar = ({ isOpen, onClose }) => {
 
         {/* Navigation */}
         <div className="flex-1 px-4 py-6">
-          <p className="mb-4 px-3 text-xs font-semibold uppercase tracking-wider text-gray-400">
+          <p className="mb-4 px-3 text-xs font-semibold uppercase tracking-wider text-gray-400 select-none cursor-default">
             Administration
           </p>
 
-          <nav className="grid gap-1">
+          <nav className="grid gap-2">
             {navigation.map((item) => {
               const Icon = item.icon;
 
@@ -81,7 +81,7 @@ const Sidebar = ({ isOpen, onClose }) => {
         </div>
 
         {/* Back to storefront */}
-        <div className="border-t border-gray-200 p-4 dark:border-gray-700">
+        <div className="border-t border-gray-200 p-4 dark:border-gray-800">
           <Link
             to="/"
             className="flex items-center gap-3 rounded-md px-3 py-3 text-sm font-semibold text-gray-600 transition hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"

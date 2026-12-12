@@ -11,6 +11,9 @@ import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
 import Products from "./pages/Products";
 import Cart from "./pages/Cart";
+import Account from "./pages/Account";
+import Orders from "./pages/Orders";
+import Favorites from "./pages/Favorites";
 
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
@@ -52,10 +55,10 @@ const AppContent = () => {
           {/* Existing protected routes */}
 
           <Route
-            path="/order"
+            path="/orders"
             element={
               <Protected>
-                <div>Your Order</div>
+                <Orders />
               </Protected>
             }
           />
@@ -64,16 +67,16 @@ const AppContent = () => {
             path="/favorites"
             element={
               <Protected>
-                <div>Favorites</div>
+                <Favorites />
               </Protected>
             }
           />
 
           <Route
-            path="/settings"
+            path="/account"
             element={
               <Protected>
-                <div>Settings</div>
+                <Account />
               </Protected>
             }
           />

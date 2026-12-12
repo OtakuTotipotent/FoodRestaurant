@@ -1,22 +1,20 @@
-import { FaBars, FaShieldHalved } from "react-icons/fa6";
+import { FaBars, FaRegUser } from "react-icons/fa6";
 
 const Topbar = ({ fullname, username, onMenuClick }) => {
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-gray-200 bg-white/90 px-5 backdrop-blur-lg dark:border-gray-700 dark:bg-gray-900/90 md:px-8">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between px-5 md:px-8 backdrop-blur-lg border-b border-gray-200 dark:border-gray-800">
       <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={onMenuClick}
           aria-label="Open admin navigation"
-          className="rounded-md p-2 text-xl text-green-600 hover:bg-green-50 dark:hover:bg-gray-800 lg:hidden"
+          className="rounded-full p-2 text-lg bg-gray-200 dark:bg-gray-800 text-green-600 hover:bg-green-600 hover:text-white lg:hidden cursor-pointer"
         >
           <FaBars />
         </button>
 
         <div>
-          <p className="text-sm font-semibold text-blue-950 dark:text-white">
-            Administration
-          </p>
+          <p className="text-sm font-semibold text-green-600">Administration</p>
 
           <p className="hidden text-xs text-gray-500 dark:text-gray-400 sm:block">
             FoodRest management workspace
@@ -25,16 +23,12 @@ const Topbar = ({ fullname, username, onMenuClick }) => {
       </div>
 
       <div className="flex items-center gap-3">
-        <div className="hidden text-right sm:block">
-          <p className="text-sm font-semibold text-blue-950 dark:text-white">
-            {fullname || username}
-          </p>
-
-          <p className="text-xs text-green-600">Administrator</p>
-        </div>
+        <p className="hidden sm:block text-sm font-semibold text-green-600">
+          {fullname || username}
+        </p>
 
         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 text-green-600 dark:bg-green-950">
-          <FaShieldHalved />
+          <FaRegUser />
         </div>
       </div>
     </header>
