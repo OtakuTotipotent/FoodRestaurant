@@ -25,6 +25,7 @@ import {
 import { signout } from "../../api/auth";
 import { resetUser } from "../../store/userSlice";
 import { getApiErrorMessage } from "../../utils/apiError";
+import { useTheme } from "../../context/ThemeContext";
 
 // Header Component
 export default function Header() {
@@ -33,6 +34,9 @@ export default function Header() {
   const navMenuRef = useRef(null);
   const menuRef = useRef();
   const dispatch = useDispatch();
+
+  // Theme toggle
+  const { isDarkMode, toggleTheme } = useTheme();
 
   const {
     auth: isAuthenticated,
@@ -43,28 +47,6 @@ export default function Header() {
   const cartItemCount = useSelector((state) =>
     state.cart.items.reduce((total, item) => total + item.quantity, 0),
   );
-
-  const [darkMode, setDarkMode] = useState(() => {
-    const saved = localStorage.getItem("theme");
-
-    if (saved) {
-      return saved === "dark";
-    }
-    return window.matchMedia("(prefers-color-scheme: dark)").matches;
-  });
-
-  // Theme toggle
-  useEffect(() => {
-    const html = document.documentElement;
-
-    if (darkMode) {
-      html.classList.add("dark");
-      localStorage.setItem("theme", "dark");
-    } else {
-      html.classList.remove("dark");
-      localStorage.setItem("theme", "light");
-    }
-  }, [darkMode]);
 
   // Close menus
   useEffect(() => {
@@ -199,10 +181,10 @@ export default function Header() {
 
         {/* Theme Toggle */}
         <button
-          onClick={() => setDarkMode(!darkMode)}
+          onClick={toggleTheme}
           className="h-10 w-10 rounded-full bg-gray-200 dark:bg-gray-700 text-green-600 hidden md:flex items-center justify-center hover:bg-green-600 hover:text-white hover:rotate-12 transition cursor-pointer"
         >
-          {darkMode ? <FaSun /> : <FaMoon />}
+          {isDarkMode ? <FaSun /> : <FaMoon />}
         </button>
 
         {/* Cart */}
@@ -264,10 +246,10 @@ export default function Header() {
 
               {/* Theme Toggle */}
               <button
-                onClick={() => setDarkMode(!darkMode)}
+                onClick={toggleTheme}
                 className="px-4 py-3 text-white hover:bg-green-600 flex md:hidden items-center gap-4 cursor-pointer"
               >
-                {darkMode ? <FaSun /> : <FaMoon />}
+                {isDarkMode ? <FaSun /> : <FaMoon />}
                 Theme
               </button>
 

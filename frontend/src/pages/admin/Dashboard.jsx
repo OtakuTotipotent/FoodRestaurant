@@ -10,6 +10,18 @@ import {
   FaDollarSign,
 } from "react-icons/fa6";
 
+import {
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+} from "recharts";
+
 import { getDashboardStats } from "../../api/admin";
 
 import StatCard from "../../components/admin/StatCard";
@@ -17,13 +29,14 @@ import StatusBadge from "../../components/admin/StatusBadge";
 
 import { formatPrice } from "../../utils/productPricing";
 import { getApiErrorMessage } from "../../utils/apiError";
+import { useTheme } from "../../context/ThemeContext";
 
-const statusBarStyles = {
-  Pending: "bg-yellow-500",
-  Confirmed: "bg-blue-500",
-  Preparing: "bg-orange-500",
-  Delivered: "bg-green-600",
-  Cancelled: "bg-red-500",
+const STATUS_COLORS = {
+  Pending: "#EAB308",
+  Confirmed: "#3B82F6",
+  Preparing: "#F97316",
+  Delivered: "#16A34A",
+  Cancelled: "#EF4444",
 };
 
 const formatDate = (date) => {
@@ -39,7 +52,11 @@ const formatDate = (date) => {
   }).format(parsedDate);
 };
 
+const formatOrderNumber = (id) => `#${String(id).slice(-8).toUpperCase()}`;
+
 const Dashboard = () => {
+  const { isDarkMode } = useTheme();
+
   const [dashboard, setDashboard] = useState(null);
 
   const [isLoading, setIsLoading] = useState(true);
@@ -91,9 +108,9 @@ const Dashboard = () => {
   }, [reloadKey]);
 
   const summary = dashboard?.summary;
-  const totalStatusCount =
-    dashboard?.ordersByStatus?.reduce((total, item) => total + item.count, 0) ||
-    0;
+
+  const chartTextColor = isDarkMode ? "#D1D5DB" : "#4B5563";
+  const chartGridColor = isDarkMode ? "#374151" : "#E5E7EB";
 
   const statCards = [
     {
@@ -140,11 +157,26 @@ const Dashboard = () => {
     },
   ];
 
+  const ordersByStatus = dashboard?.ordersByStatus || [];
+
+  const totalStatusCount = ordersByStatus.reduce(
+    (total, item) => total + item.count,
+    0,
+  );
+
+  const topProducts = (dashboard?.bestSellingProducts || []).map((item) => ({
+    ...item,
+    label:
+      item.title.length > 16
+        ? `${item.title.slice(0, 16)}… (${item.size})`
+        : `${item.title} (${item.size})`,
+  }));
+
   return (
-    <div className="grid gap-7">
-      {/* Page heading */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
+    <div className="grid w-full min-w-0 gap-5 sm:gap-7">
+      {/* Heading */}
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-4">
+        <div className="min-w-0">
           <p className="text-sm font-semibold text-blue-950 dark:text-white">
             Overview
           </p>
@@ -162,7 +194,7 @@ const Dashboard = () => {
           type="button"
           onClick={refetch}
           disabled={isLoading}
-          className="inline-flex items-center gap-2 rounded-md border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-600 transition hover:border-green-600/50 hover:text-green-600 disabled:opacity-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 cursor-pointer"
+          className="inline-flex shrink-0 items-center gap-2 rounded-md border border-gray-200 bg-white px-3 py-2.5 text-sm font-semibold text-gray-600 transition hover:border-green-600/50 hover:text-green-600 disabled:opacity-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 sm:px-4"
         >
           <FaRotateRight className={isLoading ? "animate-spin" : ""} />
           Refresh
@@ -173,14 +205,14 @@ const Dashboard = () => {
       {error && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300"
+          className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300"
         >
-          {error}
+          <p className="min-w-0 wrap-break-word">{error}</p>
 
           <button
             type="button"
             onClick={refetch}
-            className="font-semibold underline"
+            className="shrink-0 font-semibold underline"
           >
             Retry
           </button>
@@ -188,7 +220,7 @@ const Dashboard = () => {
       )}
 
       {/* Statistics */}
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <section className="grid min-w-0 grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-3 sm:gap-4">
         {statCards.map((card) => (
           <StatCard
             key={card.title}
@@ -199,30 +231,31 @@ const Dashboard = () => {
       </section>
 
       {/* Inventory alert */}
-      {!isLoading && summary?.lowStockProducts > 0 && (
-        <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-yellow-200 bg-yellow-50 p-4 dark:border-yellow-900 dark:bg-yellow-950/30">
-          <div className="flex items-center gap-3">
-            <FaTriangleExclamation className="shrink-0 text-yellow-600 dark:text-yellow-400" />
+      {!isLoading &&
+        (summary?.lowStockProducts > 0 || summary?.outOfStockProducts > 0) && (
+          <section className="flex min-w-0 items-start gap-3 rounded-lg border border-yellow-200 bg-yellow-50 p-4 dark:border-yellow-900 dark:bg-yellow-950/30">
+            <FaTriangleExclamation className="mt-0.5 shrink-0 text-yellow-600 dark:text-yellow-400" />
 
-            <div>
+            <div className="min-w-0">
               <p className="font-semibold text-yellow-900 dark:text-yellow-300">
                 Inventory needs attention
               </p>
 
-              <p className="mt-1 text-xs text-yellow-800 dark:text-yellow-400">
-                {summary.lowStockProducts} product variants have five or fewer
-                units remaining.
+              <p className="mt-1 wrap-break-word text-xs text-yellow-800 dark:text-yellow-400">
+                {summary.lowStockProducts} low-stock variants and{" "}
+                {summary.outOfStockProducts} unavailable or out-of-stock
+                variants.
               </p>
             </div>
-          </div>
-        </section>
-      )}
+          </section>
+        )}
 
+      {/* Charts */}
       {dashboard && (
-        <div className="grid items-start gap-6 xl:grid-cols-2">
-          {/* Order status distribution */}
-          <section className="rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-            <div className="mb-6">
+        <section className="grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-2">
+          {/* Order status doughnut */}
+          <article className="min-w-0 overflow-hidden rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900 sm:p-5">
+            <div className="mb-4">
               <h2 className="font-semibold text-green-600">Order status</h2>
 
               <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
@@ -230,148 +263,268 @@ const Dashboard = () => {
               </p>
             </div>
 
-            <div className="grid gap-5">
-              {dashboard.ordersByStatus.map((item) => {
-                const percentage =
-                  totalStatusCount > 0
-                    ? (item.count / totalStatusCount) * 100
-                    : 0;
+            {totalStatusCount > 0 ? (
+              <>
+                <div className="mx-auto h-60 w-full max-w-md min-w-0">
+                  <PieChart
+                    responsive
+                    style={{ width: "100%", height: "100%" }}
+                  >
+                    <Pie
+                      data={ordersByStatus}
+                      dataKey="count"
+                      nameKey="status"
+                      innerRadius="58%"
+                      outerRadius="82%"
+                      paddingAngle={3}
+                      stroke="none"
+                    >
+                      {ordersByStatus.map((item) => (
+                        <Cell
+                          key={item.status}
+                          fill={STATUS_COLORS[item.status] || "#9CA3AF"}
+                        />
+                      ))}
+                    </Pie>
 
-                return (
-                  <div key={item.status}>
-                    <div className="mb-2 flex items-center justify-between">
-                      <StatusBadge status={item.status} />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: isDarkMode ? "#111827" : "#FFFFFF",
+                        border: `1px solid ${chartGridColor}`,
+                        borderRadius: "8px",
+                        color: chartTextColor,
+                      }}
+                      formatter={(value, name) => [value, name]}
+                    />
+                  </PieChart>
+                </div>
 
-                      <span className="text-sm font-semibold text-blue-950 dark:text-white">
-                        {item.count}
-                      </span>
-                    </div>
-
-                    <div className="h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
-                      <div
-                        className={`h-full rounded-full transition-all ${
-                          statusBarStyles[item.status]
-                        }`}
-                        style={{ width: `${percentage}%` }}
+                <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3 sm:grid-cols-3">
+                  {ordersByStatus.map((item) => (
+                    <div
+                      key={item.status}
+                      className="flex min-w-0 items-center gap-2"
+                    >
+                      <span
+                        className="h-2.5 w-2.5 shrink-0 rounded-full"
+                        style={{
+                          backgroundColor:
+                            STATUS_COLORS[item.status] || "#9CA3AF",
+                        }}
                       />
+
+                      <div className="min-w-0">
+                        <p className="truncate text-xs text-gray-500 dark:text-gray-400">
+                          {item.status}
+                        </p>
+
+                        <p className="text-sm font-semibold text-blue-950 dark:text-white">
+                          {item.count}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="flex h-60 items-center justify-center text-center text-sm text-gray-500 dark:text-gray-400">
+                No order data available yet.
+              </div>
+            )}
+          </article>
 
           {/* Best-selling products */}
-          <section className="rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-            <h2 className="font-semibold text-green-600">
-              Best-selling products
-            </h2>
+          <article className="min-w-0 overflow-hidden rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900 sm:p-5">
+            <div className="mb-4">
+              <h2 className="font-semibold text-green-600">
+                Best-selling products
+              </h2>
 
-            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-              Based on delivered order quantities
-            </p>
-
-            <div className="mt-5 overflow-x-auto">
-              {dashboard.bestSellingProducts.length > 0 ? (
-                <table className="w-full text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-gray-200 text-xs text-gray-500 dark:border-gray-700">
-                      <th className="pb-3 font-semibold">Product</th>
-                      <th className="pb-3 text-right font-semibold">Units</th>
-                      <th className="pb-3 text-right font-semibold">Revenue</th>
-                    </tr>
-                  </thead>
-
-                  <tbody>
-                    {dashboard.bestSellingProducts.map((item) => (
-                      <tr
-                        key={`${item.productId}-${item.size}`}
-                        className="border-b border-gray-100 last:border-0 dark:border-gray-800"
-                      >
-                        <td className="py-3">
-                          <p className="font-semibold text-blue-950 dark:text-white">
-                            {item.title}
-                          </p>
-
-                          <p className="text-xs text-gray-500 dark:text-gray-400">
-                            {item.size}
-                          </p>
-                        </td>
-
-                        <td className="py-3 text-right font-medium text-blue-950 dark:text-white">
-                          {item.unitsSold}
-                        </td>
-
-                        <td className="py-3 text-right font-semibold text-green-600">
-                          {formatPrice(item.revenue)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : (
-                <p className="py-8 text-center text-sm text-gray-500 dark:text-gray-400">
-                  No delivered product sales recorded yet.
-                </p>
-              )}
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                Based on delivered order quantities
+              </p>
             </div>
-          </section>
-        </div>
+
+            {topProducts.length > 0 ? (
+              <div
+                className="w-full min-w-0"
+                style={{
+                  height: Math.max(230, topProducts.length * 58),
+                }}
+              >
+                <BarChart
+                  data={topProducts}
+                  layout="vertical"
+                  responsive
+                  style={{ width: "100%", height: "100%" }}
+                  margin={{
+                    top: 5,
+                    right: 12,
+                    bottom: 5,
+                    left: 0,
+                  }}
+                >
+                  <CartesianGrid
+                    stroke={chartGridColor}
+                    strokeDasharray="3 3"
+                    horizontal={false}
+                  />
+
+                  <XAxis
+                    type="number"
+                    allowDecimals={false}
+                    tick={{ fill: chartTextColor, fontSize: 11 }}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+
+                  <YAxis
+                    type="category"
+                    dataKey="label"
+                    width={112}
+                    tick={{ fill: chartTextColor, fontSize: 10 }}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: isDarkMode ? "#111827" : "#FFFFFF",
+                      border: `1px solid ${chartGridColor}`,
+                      borderRadius: "8px",
+                      color: chartTextColor,
+                    }}
+                    formatter={(value) => [value, "Units sold"]}
+                  />
+
+                  <Bar
+                    dataKey="unitsSold"
+                    name="Units sold"
+                    fill="#16A34A"
+                    radius={[0, 6, 6, 0]}
+                    maxBarSize={24}
+                  />
+                </BarChart>
+              </div>
+            ) : (
+              <div className="flex h-60 items-center justify-center text-center text-sm text-gray-500 dark:text-gray-400">
+                No delivered product sales recorded yet.
+              </div>
+            )}
+          </article>
+        </section>
       )}
 
       {/* Recent orders */}
-      <section className="rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-        <h2 className="font-semibold text-green-600">Recent orders</h2>
+      <section className="min-w-0 overflow-hidden rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900 sm:p-5">
+        <div className="mb-5">
+          <h2 className="font-semibold text-green-600">Recent orders</h2>
 
-        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-          Latest eight customer orders
-        </p>
+          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            Latest eight customer orders
+          </p>
+        </div>
 
         {dashboard?.recentOrders?.length > 0 ? (
-          <div className="mt-5 overflow-x-auto">
-            <table className="w-full min-w-162.5 text-left text-sm">
-              <thead>
-                <tr className="border-b border-gray-200 text-xs text-gray-500 dark:border-gray-700">
-                  <th className="pb-3 font-semibold">Order</th>
-                  <th className="pb-3 font-semibold">Customer</th>
-                  <th className="pb-3 font-semibold">Date</th>
-                  <th className="pb-3 font-semibold">Status</th>
-                  <th className="pb-3 text-right font-semibold">Bill</th>
-                </tr>
-              </thead>
+          <>
+            {/* Mobile cards */}
+            <div className="grid gap-3 md:hidden">
+              {dashboard.recentOrders.map((order) => (
+                <article
+                  key={order._id}
+                  className="grid min-w-0 gap-3 rounded-md bg-gray-50 p-3 dark:bg-gray-800"
+                >
+                  <div className="flex min-w-0 items-center justify-between gap-2">
+                    <p className="truncate text-sm font-semibold text-green-600">
+                      {formatOrderNumber(order._id)}
+                    </p>
 
-              <tbody>
-                {dashboard.recentOrders.map((order) => (
-                  <tr
-                    key={order._id}
-                    className="border-b border-gray-100 last:border-0 dark:border-gray-800"
-                  >
-                    <td className="py-4 text-green-600">
-                      #{String(order._id).slice(-8).toUpperCase()}
-                    </td>
+                    <StatusBadge status={order.status} />
+                  </div>
 
-                    <td className="py-4 text-gray-600 dark:text-gray-300">
-                      {order.delivery?.customerName ||
-                        order.user?.fullname ||
-                        "Customer"}
-                    </td>
+                  <div className="grid grid-cols-2 gap-3 text-xs">
+                    <div className="min-w-0">
+                      <p className="text-gray-500 dark:text-gray-400">
+                        Customer
+                      </p>
 
-                    <td className="py-4 text-gray-500 dark:text-gray-400">
-                      {formatDate(order.createdAt)}
-                    </td>
+                      <p className="mt-1 truncate font-medium text-blue-950 dark:text-white">
+                        {order.delivery?.customerName ||
+                          order.user?.fullname ||
+                          "Customer"}
+                      </p>
+                    </div>
 
-                    <td className="py-4">
-                      <StatusBadge status={order.status} />
-                    </td>
+                    <div className="min-w-0 text-right">
+                      <p className="text-gray-500 dark:text-gray-400">Date</p>
 
-                    <td className="py-4 text-right font-semibold text-green-600">
+                      <p className="mt-1 text-gray-700 dark:text-gray-200">
+                        {formatDate(order.createdAt)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between border-t border-gray-200 pt-3 dark:border-gray-700">
+                    <span className="text-xs text-gray-500 dark:text-gray-400">
+                      Order total
+                    </span>
+
+                    <span className="text-sm font-bold text-green-600">
                       {formatPrice(order.bill)}
-                    </td>
+                    </span>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {/* Tablet and desktop table */}
+            <div className="hidden min-w-0 overflow-x-auto md:block">
+              <table className="w-full table-fixed text-left text-sm">
+                <thead>
+                  <tr className="border-b border-gray-200 text-xs text-gray-500 dark:border-gray-700">
+                    <th className="w-[16%] pb-3 font-semibold">Order</th>
+                    <th className="w-[22%] pb-3 font-semibold">Customer</th>
+                    <th className="w-[25%] pb-3 font-semibold">Date</th>
+                    <th className="w-[20%] pb-3 font-semibold">Status</th>
+                    <th className="w-[17%] pb-3 text-right font-semibold">
+                      Bill
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+
+                <tbody>
+                  {dashboard.recentOrders.map((order) => (
+                    <tr
+                      key={order._id}
+                      className="border-b border-gray-100 last:border-0 dark:border-gray-800"
+                    >
+                      <td className="truncate py-4 font-semibold text-green-600">
+                        {formatOrderNumber(order._id)}
+                      </td>
+
+                      <td className="truncate py-4 pr-2 text-gray-600 dark:text-gray-300">
+                        {order.delivery?.customerName ||
+                          order.user?.fullname ||
+                          "Customer"}
+                      </td>
+
+                      <td className="truncate py-4 text-gray-500 dark:text-gray-400">
+                        {formatDate(order.createdAt)}
+                      </td>
+
+                      <td className="py-4">
+                        <StatusBadge status={order.status} />
+                      </td>
+
+                      <td className="truncate py-4 text-right font-semibold text-green-600">
+                        {formatPrice(order.bill)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         ) : (
           <p className="py-10 text-center text-sm text-gray-500 dark:text-gray-400">
             No orders have been placed yet.

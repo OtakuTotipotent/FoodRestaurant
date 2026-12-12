@@ -8,12 +8,20 @@ import App from "./App.jsx";
 import store from "./store/index.js";
 import AuthInitializer from "./components/auth/AuthInitializer.jsx";
 
+import { ThemeProvider, getInitialTheme } from "./context/ThemeContext.jsx";
+
+const initialTheme = getInitialTheme();
+
+document.documentElement.classList.toggle("dark", initialTheme === "dark");
+
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <Provider store={store}>
-      <AuthInitializer>
-        <App />
-      </AuthInitializer>
-    </Provider>
+    <ThemeProvider initialTheme={initialTheme}>
+      <Provider store={store}>
+        <AuthInitializer>
+          <App />
+        </AuthInitializer>
+      </Provider>
+    </ThemeProvider>
   </StrictMode>,
 );

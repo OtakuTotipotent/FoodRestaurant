@@ -11,17 +11,17 @@ const AdminLayout = () => {
   const { fullname, username } = useSelector((state) => state.user);
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+    <div className="min-h-screen w-full min-w-0 overflow-x-clip bg-gray-50 dark:bg-gray-950">
       <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
 
-      <div className="min-h-screen lg:pl-64">
+      <div className="min-h-screen min-w-0 w-full lg:pl-64">
         <Topbar
           fullname={fullname}
           username={username}
           onMenuClick={() => setIsSidebarOpen(true)}
         />
 
-        <main className="mx-auto max-w-7xl p-5 md:p-8">
+        <main className="mx-auto w-full min-w-0 max-w-7xl px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
           <Outlet />
         </main>
       </div>
