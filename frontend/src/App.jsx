@@ -1,12 +1,16 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+} from "react-router-dom";
 
 import About from "./pages/About";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
 import Products from "./pages/Products";
 import Cart from "./pages/Cart";
-import Checkout from "./pages/Checkout";
-import Orders from "./pages/Orders";
 
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
@@ -16,14 +20,22 @@ import Protected from "./components/auth/Protected";
 import SignIn from "./pages/SignIn";
 import SignUp from "./pages/SignUp";
 
-function App() {
-  return (
-    <BrowserRouter>
-      <Header />
+// Admin
+import AdminLayout from "./components/layout/AdminLayout";
+import Dashboard from "./pages/admin/Dashboard";
 
-      <main className="mt-16 py-2 min-h-96">
+const AppContent = () => {
+  const location = useLocation();
+
+  const isAdminRoute = location.pathname.startsWith("/admin");
+
+  return (
+    <>
+      {!isAdminRoute && <Header />}
+
+      <main className={isAdminRoute ? "min-h-screen" : "mt-16 py-2 min-h-96"}>
         <Routes>
-          {/* Public routes */}
+          {/* Customer routes */}
 
           <Route path="/" element={<Home />} />
 
@@ -37,22 +49,13 @@ function App() {
 
           <Route path="/signup" element={<SignUp />} />
 
-          {/* Authenticated routes */}
+          {/* Existing protected routes */}
 
           <Route
-            path="/checkout"
+            path="/order"
             element={
               <Protected>
-                <Checkout />
-              </Protected>
-            }
-          />
-
-          <Route
-            path="/orders"
-            element={
-              <Protected>
-                <Orders />
+                <div>Your Order</div>
               </Protected>
             }
           />
@@ -75,26 +78,37 @@ function App() {
             }
           />
 
-          {/* Admin route example — implement dashboard later */}
-          {/*
+          {/* Admin area */}
           <Route
             path="/admin"
             element={
               <Protected allowedRoles={["admin"]}>
-                <div>Admin Dashboard</div>
+                <AdminLayout />
               </Protected>
             }
-          />
-          */}
+          >
+            <Route index element={<Dashboard />} />
 
-          {/* Fallback */}
+            <Route path="*" element={<Navigate to="/admin" replace />} />
+          </Route>
+
+          {/* Pages Not Found */}
+
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
 
-      <Footer />
+      {!isAdminRoute && <Footer />}
+    </>
+  );
+};
+
+const App = () => {
+  return (
+    <BrowserRouter>
+      <AppContent />
     </BrowserRouter>
   );
-}
+};
 
 export default App;
