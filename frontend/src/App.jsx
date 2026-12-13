@@ -13,6 +13,7 @@ import Products from "./pages/Products";
 import Cart from "./pages/Cart";
 import Account from "./pages/Account";
 import Orders from "./pages/Orders";
+import Checkout from "./pages/Checkout";
 import Favorites from "./pages/Favorites";
 import AdminProducts from "./pages/admin/Products";
 import ProductForm from "./pages/admin/ProductForm";
@@ -55,7 +56,16 @@ const AppContent = () => {
 
           <Route path="/signup" element={<SignUp />} />
 
-          {/* Existing protected routes */}
+          {/* Protected routes */}
+
+          <Route
+            path="/checkout"
+            element={
+              <Protected>
+                <Checkout />
+              </Protected>
+            }
+          />
 
           <Route
             path="/orders"
