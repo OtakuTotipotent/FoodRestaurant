@@ -13,14 +13,24 @@ export const getProductById = async (id, config = {}) => {
 };
 
 // Create a food product
-export const addNewProduct = async (data, config = {}) => {
-  const response = await api.post("/products", data, config);
+export const addNewProduct = async (data) => {
+  const response = await api.post("/products", data, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+
   return response.data;
 };
 
 // Update a food product
-export const editProduct = async (id, data, config = {}) => {
-  const response = await api.put(`/products/${id}`, data, config);
+export const editProduct = async (id, data) => {
+  const response = await api.put(`/products/${id}`, data, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+
   return response.data;
 };
 

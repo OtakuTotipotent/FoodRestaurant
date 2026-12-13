@@ -1,6 +1,13 @@
 import { NavLink, Link } from "react-router-dom";
 
-import { FaUtensils, FaArrowLeft, FaXmark, FaChartBar } from "react-icons/fa6";
+import {
+  FaUtensils,
+  FaArrowLeft,
+  FaXmark,
+  FaChartBar,
+  FaBoxesStacked,
+  FaReceipt,
+} from "react-icons/fa6";
 
 const Sidebar = ({ isOpen, onClose }) => {
   const navigation = [
@@ -9,6 +16,16 @@ const Sidebar = ({ isOpen, onClose }) => {
       path: "/admin",
       icon: FaChartBar,
       end: true,
+    },
+    {
+      title: "Products",
+      path: "/admin/products",
+      icon: FaBoxesStacked,
+    },
+    {
+      title: "Orders",
+      path: "/admin/orders",
+      icon: FaReceipt,
     },
   ];
 

@@ -14,6 +14,9 @@ import Cart from "./pages/Cart";
 import Account from "./pages/Account";
 import Orders from "./pages/Orders";
 import Favorites from "./pages/Favorites";
+import AdminProducts from "./pages/admin/Products";
+import ProductForm from "./pages/admin/ProductForm";
+import AdminOrders from "./pages/admin/Orders";
 
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
@@ -91,6 +94,14 @@ const AppContent = () => {
             }
           >
             <Route index element={<Dashboard />} />
+
+            <Route path="products" element={<AdminProducts />} />
+
+            <Route path="products/new" element={<ProductForm />} />
+
+            <Route path="products/:id/edit" element={<ProductForm />} />
+
+            <Route path="orders" element={<AdminOrders />} />
 
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Route>
