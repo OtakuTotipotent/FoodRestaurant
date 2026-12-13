@@ -26,6 +26,19 @@ const foodProductSchema = new Schema(
   },
 );
 
+// Prevent duplicate product variants globally
+foodProductSchema.index(
+  { title: 1, size: 1 },
+  {
+    unique: true,
+    collation: {
+      locale: "en",
+      strength: 2,
+    },
+    name: "unique_product_title_size",
+  },
+);
+
 module.exports = mongoose.model(
   "FoodProduct",
   foodProductSchema,

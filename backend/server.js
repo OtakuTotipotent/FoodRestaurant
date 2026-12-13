@@ -1,6 +1,7 @@
 const express = require("express");
 const cookieParser = require("cookie-parser");
-const cors = require("cors")
+const cors = require("cors");
+const path = require("path");
 const { PORT } = require("./configs/index");
 const connectDB = require("./utils/database");
 const authRouter = require("./routes/auth");
@@ -20,7 +21,10 @@ const app = express();
 app.use(cookieParser());
 app.use(cors(corsOptions));
 app.use(express.json());
-app.use("/public", express.static("public"));
+app.use(
+  "/public",
+  express.static(path.join(__dirname, "public")),
+);
 
 
 // routes

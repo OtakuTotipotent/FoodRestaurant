@@ -1,283 +1,355 @@
-const fs = require("fs");
+const fs = require("fs/promises");
+const path = require("path");
 const Joi = require("joi");
+
 const FoodProduct = require("../models/product");
-const { BACKEND_SERVER_PATH } = require("../configs/index");
+
+const {
+  BACKEND_SERVER_PATH,
+} = require("../configs/index");
+
 const FoodProductDTO = require("../utils/productDTO");
 
+const uploadDirectory = path.resolve(
+  __dirname,
+  "../public/uploads",
+);
+
+const PRODUCT_SIZES = [
+  "Small",
+  "Medium",
+  "Large",
+  "Extra",
+];
+
+const idSchema = Joi.object({
+  id: Joi.string().hex().length(24).required(),
+});
+
+const productSchema = Joi.object({
+  title: Joi.string().trim().min(3).max(30).required(),
+
+  category: Joi.string().trim().min(3).max(30).required(),
+
+  description: Joi.string().trim().max(100).required(),
+
+  quantity: Joi.number().integer().min(0).required(),
+
+  price: Joi.number().min(0).precision(2).required(),
+
+  size: Joi.string().valid(...PRODUCT_SIZES).required(),
+
+  isAvailable: Joi.boolean().required(),
+});
+
+const normalizeTitle = (title) =>
+  title.trim().replace(/\s+/g, " ");
+
+const createHttpError = (status, message) => {
+  const error = new Error(message);
+  error.status = status;
+  return error;
+};
+
+// Delete a local file safely
+const removeFile = async (filePath) => {
+  if (!filePath) return;
+
+  try {
+    await fs.unlink(filePath);
+  } catch (error) {
+    if (error.code !== "ENOENT") {
+      console.error("Image cleanup failed:", error);
+    }
+  }
+};
+
+// Resolve only images managed by this application
+const getManagedImagePath = (imageUrl) => {
+  try {
+    const pathname = new URL(imageUrl).pathname;
+    const marker = "/public/uploads/";
+
+    const markerIndex = pathname.lastIndexOf(marker);
+
+    if (markerIndex === -1) return null;
+
+    const filename = decodeURIComponent(
+      pathname.slice(markerIndex + marker.length),
+    );
+
+    if (
+      !filename ||
+      filename !== path.basename(filename)
+    ) {
+      return null;
+    }
+
+    return path.join(uploadDirectory, filename);
+  } catch {
+    return null;
+  }
+};
+
+const removeManagedImage = async (imageUrl) => {
+  const imagePath = getManagedImagePath(imageUrl);
+
+  if (imagePath) {
+    await removeFile(imagePath);
+  }
+};
+
+// Generate public URL for uploaded image
+const createImageUrl = (filename) => {
+  const baseUrl = BACKEND_SERVER_PATH.replace(/\/+$/, "");
+
+  return `${baseUrl}/public/uploads/${filename}`;
+};
+
+// Find duplicate title + size, ignoring capitalization
+const findDuplicate = async (title, size, excludeId = null) => {
+  const filter = { title, size };
+
+  if (excludeId) {
+    filter._id = { $ne: excludeId };
+  }
+
+  return FoodProduct.findOne(filter).collation({
+    locale: "en",
+    strength: 2,
+  });
+};
+
+const handleDuplicateError = (error, next) => {
+  if (error.code === 11000) {
+    return next(
+      createHttpError(
+        409,
+        "A product with this name and size already exists.",
+      ),
+    );
+  }
+
+  return next(error);
+};
+
 const productController = {
-  // Create new product
+  // Create product
   async create(req, res, next) {
     try {
-      // Validate input
-      const productCreationSchema = Joi.object({
-        title: Joi.string().trim().min(3).max(30).required(),
-        category: Joi.string().trim().min(3).max(30).required(),
-        description: Joi.string().trim().max(100).required(),
-        quantity: Joi.number().min(0).required(),
-        price: Joi.number().min(0).required(),
-        size: Joi.string().trim().min(5).required(),
-        isAvailable: Joi.boolean().required(),
-        image: Joi.string().required(),
-      });
+      if (!req.file) {
+        return next(
+          createHttpError(400, "Product image is required."),
+        );
+      }
 
-      const { error, value } = productCreationSchema.validate(req.body, {
+      const { error, value } = productSchema.validate(req.body, {
         abortEarly: false,
         stripUnknown: true,
       });
+
       if (error) {
+        await removeFile(req.file.path);
         return next(error);
       }
 
-      // Get values
-      const {
-        title,
-        category,
-        description,
-        quantity,
-        price,
-        size,
-        isAvailable,
-        image,
-      } = value;
+      const data = {
+        ...value,
+        title: normalizeTitle(value.title),
+      };
 
-      const imgBuffer = Buffer.from(
-        image.replace(/^data:image\/(png|jpg|jpeg);base64,/, ""),
-        "base64",
+      const duplicate = await findDuplicate(
+        data.title,
+        data.size,
       );
 
-      const imagePath = `${Date.now()}-${title.replaceAll(" ", "").toLowerCase()}.png`;
-      fs.writeFileSync(`public/uploads/${imagePath}`, imgBuffer);
+      if (duplicate) {
+        await removeFile(req.file.path);
 
-      // Save to database
-      const foodProduct = await FoodProduct.create({
-        title,
-        category,
-        description,
-        quantity,
-        price,
-        size,
-        isAvailable,
-        imagePath: `${BACKEND_SERVER_PATH}/public/uploads/${imagePath}`,
+        return next(
+          createHttpError(
+            409,
+            "A product with this name and size already exists.",
+          ),
+        );
+      }
+
+      const product = await FoodProduct.create({
+        ...data,
+        imagePath: createImageUrl(req.file.filename),
       });
 
-      // Send safe response
-      const foodProductDto = new FoodProductDTO(foodProduct);
       return res.status(201).json({
-        message: "New food product created successfully",
-        product: foodProductDto,
+        message: "New food product created successfully.",
+        product: new FoodProductDTO(product),
       });
-
-      // Handle errors
     } catch (error) {
-      return next(error);
+      await removeFile(req.file?.path);
+
+      return handleDuplicateError(error, next);
     }
   },
 
   // Show all products
   async showAll(req, res, next) {
     try {
-      // Get all products from db
-      const foodProducts = await FoodProduct.find({});
-      // TODO: check if there is no product in database
+      const products = await FoodProduct.find({})
+        .sort({ title: 1, size: 1 });
 
-      const foodProductDto = [];
-
-      for (let i = 0; i < foodProducts.length; i++) {
-        const dto = new FoodProductDTO(foodProducts[i]);
-        foodProductDto.push(dto);
-      }
-
-      // Send safe response
-      res.status(200).json({
-        message: "All food products available are fetched.",
-        products: foodProductDto,
+      return res.status(200).json({
+        message: "All food products fetched successfully.",
+        products: products.map(
+          (product) => new FoodProductDTO(product),
+        ),
       });
     } catch (error) {
       return next(error);
     }
   },
 
-  // Show one product
+  // Show product by ID
   async showById(req, res, next) {
     try {
-      // Validate input
-      const showByIdSchema = Joi.object({
-        id: Joi.string().trim().required(),
-      });
+      const { error, value } = idSchema.validate(req.params);
 
-      const { error, value } = showByIdSchema.validate(req.params, {
-        abortEarly: false,
-        stripUnknown: true,
-      });
+      if (error) return next(error);
 
-      if (error) {
-        return next(error);
+      const product = await FoodProduct.findById(value.id);
+
+      if (!product) {
+        return next(
+          createHttpError(404, "Product not found."),
+        );
       }
 
-      // Query database
-      const { id } = value;
-      let foodProduct;
-      try {
-        foodProduct = await FoodProduct.findById(id);
-        if (!foodProduct) {
-          return next({
-            status: 404,
-            message: "Product not found.",
-          });
-        }
-      } catch (error) {
-        return next({
-          status: 403,
-          message: "Error: Invalid ID.",
-        });
-      }
-
-      // Send safe response
-      const foodProductDto = new FoodProductDTO(foodProduct);
-      res.status(200).json({
-        message: "Desired FoodRest product fetched successfully",
-        product: foodProductDto,
+      return res.status(200).json({
+        message: "Product fetched successfully.",
+        product: new FoodProductDTO(product),
       });
     } catch (error) {
       return next(error);
     }
   },
 
-  // Update a product
+  // Update product
   async update(req, res, next) {
     try {
-      // Validate input
-      const updateProductSchema = Joi.object({
-        productId: Joi.string().trim().min(5).required(),
-        title: Joi.string().trim().min(3).max(30).required(),
-        category: Joi.string().trim().min(3).max(30).required(),
-        description: Joi.string().trim().max(100).required(),
-        quantity: Joi.number().min(0).required(),
-        price: Joi.number().min(0).required(),
-        size: Joi.string().trim().min(5).required(),
-        isAvailable: Joi.boolean().required(),
-        image: Joi.string(),
-      });
+      const { error: idError, value: idValue } =
+        idSchema.validate(req.params);
 
-      const { error, value } = updateProductSchema.validate(req.body, {
+      if (idError) {
+        await removeFile(req.file?.path);
+        return next(idError);
+      }
+
+      const { error, value } = productSchema.validate(req.body, {
         abortEarly: false,
         stripUnknown: true,
       });
 
       if (error) {
+        await removeFile(req.file?.path);
         return next(error);
       }
 
-      const {
-        productId,
-        title,
-        category,
-        description,
-        quantity,
-        price,
-        size,
-        isAvailable,
-        image,
-      } = value;
+      const data = {
+        ...value,
+        title: normalizeTitle(value.title),
+      };
 
-      // Query database
-      let foodProduct;
-      try {
-        foodProduct = await FoodProduct.findById(productId);
-      } catch (error) {
-        return next({
-          status: 404,
-          message: "Product ID not found.",
-        });
-      }
+      const existingProduct = await FoodProduct.findById(
+        idValue.id,
+      );
 
-      // Handle image
-      if (image) {
-        // old image
-        let previousImage = foodProduct.imagePath;
-        previousImage = previousImage.split("/").at(-1);
-        fs.unlinkSync(`public/uploads/${previousImage}`);
+      if (!existingProduct) {
+        await removeFile(req.file?.path);
 
-        // new image
-        const imgBuffer = Buffer.from(
-          image.replace(/^data:image\/(png|jpg|jpeg);base64,/, ""),
-          "base64",
-        );
-        const imagePath = `${Date.now()}-${title.replaceAll(" ", "").toLowerCase()}.png`;
-        fs.writeFileSync(`public/uploads/${imagePath}`, imgBuffer);
-
-        // Save to database
-        foodProduct = await FoodProduct.updateOne(
-          { _id: productId },
-          {
-            title,
-            category,
-            description,
-            quantity,
-            price,
-            size,
-            isAvailable,
-            imagePath: `${BACKEND_SERVER_PATH}/public/uploads/${imagePath}`,
-          },
-        );
-      } else {
-        // Save to database keeping previous image
-        foodProduct = await FoodProduct.updateOne(
-          { _id: productId },
-          {
-            title,
-            category,
-            description,
-            quantity,
-            price,
-            size,
-            isAvailable,
-          },
+        return next(
+          createHttpError(404, "Product not found."),
         );
       }
 
-      // Send safe data
-      res.status(200).json({
-        message: "Updated product data successfully.",
+      const duplicate = await findDuplicate(
+        data.title,
+        data.size,
+        idValue.id,
+      );
+
+      if (duplicate) {
+        await removeFile(req.file?.path);
+
+        return next(
+          createHttpError(
+            409,
+            "A product with this name and size already exists.",
+          ),
+        );
+      }
+
+      const previousImage = existingProduct.imagePath;
+
+      const updatedProduct = await FoodProduct.findByIdAndUpdate(
+        idValue.id,
+        {
+          ...data,
+
+          ...(req.file && {
+            imagePath: createImageUrl(req.file.filename),
+          }),
+        },
+        {
+          new: true,
+          runValidators: true,
+        },
+      );
+
+      if (!updatedProduct) {
+        await removeFile(req.file?.path);
+
+        return next(
+          createHttpError(404, "Product not found."),
+        );
+      }
+
+      // Delete old image only after successful DB update
+      if (req.file) {
+        await removeManagedImage(previousImage);
+      }
+
+      return res.status(200).json({
+        message: "Product updated successfully.",
+        product: new FoodProductDTO(updatedProduct),
       });
-
-      // Handle errors
     } catch (error) {
-      return next(error);
+      await removeFile(req.file?.path);
+
+      return handleDuplicateError(error, next);
     }
   },
 
-  // Delete a product
+  // Delete product
   async delete(req, res, next) {
     try {
-      // Validate input
-      const deleteProductSchema = Joi.object({
-        id: Joi.string().min(5).trim().required(),
-      });
+      const { error, value } = idSchema.validate(req.params);
 
-      const { error, value } = deleteProductSchema.validate(req.params);
-      const { id } = value;
+      if (error) return next(error);
 
-      if (error) {
-        return next(error);
+      const product = await FoodProduct.findByIdAndDelete(
+        value.id,
+      );
+
+      if (!product) {
+        return next(
+          createHttpError(404, "Product not found."),
+        );
       }
 
-      // Delete product
-      try {
-        await FoodProduct.findByIdAndDelete(id);
-      } catch (error) {
-        return next({
-          status: 404,
-          message: "Product not found.",
-        });
-      }
+      await removeManagedImage(product.imagePath);
 
-      // Send safe data
-      res.status(200).json({
-        message: "Deleted the product successfully.",
+      return res.status(200).json({
+        message: "Product deleted successfully.",
+        productId: String(product._id),
       });
-
-      // Handle errors
     } catch (error) {
       return next(error);
     }

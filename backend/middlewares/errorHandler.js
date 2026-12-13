@@ -20,6 +20,18 @@ const errorHandler = (error, req, res, next) => {
     });
   }
 
+  // File upload errors
+  if (error.name === "MulterError") {
+    const status = error.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+
+    return res.status(status).json({
+      message:
+        error.code === "LIMIT_FILE_SIZE"
+          ? "Image must not exceed 5 MB."
+          : "Invalid image upload.",
+    });
+  }
+
   // Validation error
   if (error instanceof ValidationError) {
     status = 400;
