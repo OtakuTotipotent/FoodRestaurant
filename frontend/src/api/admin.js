@@ -45,3 +45,29 @@ export const updateCustomerStatus = async (id, isActive) => {
 
   return response.data;
 };
+
+// Inventory movement history
+export const getInventoryMovements = async (
+  params = {},
+  config = {},
+) => {
+  const response = await api.get("/admin/inventory/movements", {
+    ...config,
+    params,
+  });
+
+  return response.data;
+};
+
+// Manual stock adjustment
+export const adjustInventoryStock = async (
+  productId,
+  data,
+) => {
+  const response = await api.post(
+    `/admin/inventory/${productId}/adjust`,
+    data,
+  );
+
+  return response.data;
+};

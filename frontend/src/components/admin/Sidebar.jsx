@@ -7,6 +7,8 @@ import {
   FaChartBar,
   FaBoxesStacked,
   FaReceipt,
+  FaBoxesPacking,
+  FaUsers,
 } from "react-icons/fa6";
 
 const Sidebar = ({ isOpen, onClose }) => {
@@ -26,6 +28,16 @@ const Sidebar = ({ isOpen, onClose }) => {
       title: "Orders",
       path: "/admin/orders",
       icon: FaReceipt,
+    },
+    {
+      title: "Inventory",
+      path: "/admin/inventory",
+      icon: FaBoxesPacking,
+    },
+    {
+      title: "Customers",
+      path: "/admin/customers",
+      icon: FaUsers,
     },
   ];
 
