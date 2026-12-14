@@ -1,8 +1,15 @@
 import api from "./internal";
 
 // Get all food products
-export const getAllProducts = async (config = {}) => {
-  const response = await api.get("/products", config);
+export const getAllProducts = async (
+  params = {},
+  config = {},
+) => {
+  const response = await api.get("/products", {
+    ...config,
+    params,
+  });
+
   return response.data;
 };
 

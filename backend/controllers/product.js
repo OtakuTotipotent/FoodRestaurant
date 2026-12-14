@@ -131,6 +131,41 @@ const handleDuplicateError = (error, next) => {
   return next(error);
 };
 
+const productListQuerySchema = Joi.object({
+  page: Joi.number().integer().min(1).default(1),
+
+  limit: Joi.number().integer().min(1).max(100).default(20),
+
+  search: Joi.string().trim().max(100).allow("").default(""),
+
+  category: Joi.string().trim().max(50).allow("").default(""),
+
+  available: Joi.string()
+    .valid("all", "true", "false")
+    .default("all"),
+
+  sortBy: Joi.string()
+    .valid("title_asc", "price_asc", "price_desc", "newest")
+    .default("title_asc"),
+
+  grouped: Joi.string()
+    .valid("true", "false")
+    .default("false"),
+});
+
+const escapeRegex = (value) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const PRODUCT_SORTS = {
+  title_asc: { title: 1 },
+
+  price_asc: { minPrice: 1, title: 1 },
+
+  price_desc: { minPrice: -1, title: 1 },
+
+  newest: { newest: -1, title: 1 },
+};
+
 const productController = {
   // Create product
   async create(req, res, next) {
@@ -224,14 +259,169 @@ const productController = {
   // Show all products
   async showAll(req, res, next) {
     try {
-      const products = await FoodProduct.find({})
-        .sort({ title: 1, size: 1 });
+      const { error, value } = productListQuerySchema.validate(
+        req.query,
+      );
+
+      if (error) return next(error);
+
+      const {
+        page,
+        limit,
+        search,
+        category,
+        available,
+        sortBy,
+        grouped,
+      } = value;
+
+      const filter = {};
+
+      if (search) {
+        const expression = new RegExp(escapeRegex(search), "i");
+
+        filter.$or = [
+          { title: expression },
+          { category: expression },
+          { description: expression },
+        ];
+      }
+
+      if (category) {
+        filter.category = new RegExp(
+          `^${escapeRegex(category)}$`,
+          "i",
+        );
+      }
+
+      if (available === "true") {
+        filter.isAvailable = { $ne: false };
+        filter.quantity = { $gt: 0 };
+      }
+
+      if (available === "false") {
+        filter.$and = [
+          ...(filter.$and || []),
+          {
+            $or: [
+              { isAvailable: false },
+              { quantity: { $lte: 0 } },
+            ],
+          },
+        ];
+      }
+
+      let products = [];
+      let total = 0;
+
+      if (grouped === "true") {
+        // Paginate by normalized dish title.
+        // All size variants of a dish remain on the same page.
+        const result = await FoodProduct.aggregate([
+          { $match: filter },
+
+          {
+            $sort: {
+              title: 1,
+              size: 1,
+            },
+          },
+
+          {
+            $addFields: {
+              normalizedTitle: {
+                $toLower: {
+                  $trim: {
+                    input: "$title",
+                  },
+                },
+              },
+            },
+          },
+
+          {
+            $group: {
+              _id: "$normalizedTitle",
+
+              title: { $first: "$title" },
+
+              minPrice: { $min: "$price" },
+
+              newest: { $max: "$createdAt" },
+
+              variants: {
+                $push: "$$ROOT",
+              },
+            },
+          },
+
+          {
+            $sort: PRODUCT_SORTS[sortBy],
+          },
+
+          {
+            $facet: {
+              metadata: [
+                { $count: "total" },
+              ],
+
+              data: [
+                { $skip: (page - 1) * limit },
+                { $limit: limit },
+                { $unwind: "$variants" },
+                {
+                  $replaceRoot: {
+                    newRoot: "$variants",
+                  },
+                },
+              ],
+            },
+          },
+        ]);
+
+        total = result[0]?.metadata[0]?.total || 0;
+
+        products = result[0]?.data || [];
+      } else {
+        // Admin view: paginate individual variants
+        const sort =
+          sortBy === "price_asc"
+            ? { price: 1 }
+            : sortBy === "price_desc"
+              ? { price: -1 }
+              : sortBy === "newest"
+                ? { createdAt: -1 }
+                : { title: 1, size: 1 };
+
+        [products, total] = await Promise.all([
+          FoodProduct.find(filter)
+            .sort(sort)
+            .skip((page - 1) * limit)
+            .limit(limit),
+
+          FoodProduct.countDocuments(filter),
+        ]);
+      }
+
+      const categories = await FoodProduct.distinct("category");
 
       return res.status(200).json({
-        message: "All food products fetched successfully.",
+        message: "Food products fetched successfully.",
+
         products: products.map(
           (product) => new FoodProductDTO(product),
         ),
+
+        categories: categories.sort((a, b) =>
+          a.localeCompare(b),
+        ),
+
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages: Math.ceil(total / limit),
+        },
       });
     } catch (error) {
       return next(error);

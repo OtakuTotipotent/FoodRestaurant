@@ -3,8 +3,24 @@ import { useCallback, useEffect, useState } from "react";
 import { getAllProducts } from "../api/products";
 import { getApiErrorMessage } from "../utils/apiError";
 
-const useProducts = () => {
+const useProducts = ({
+  page = 1,
+  limit = 100,
+  search = "",
+  category = "",
+  sortBy = "title_asc",
+  available = "all",
+  grouped = true,
+} = {}) => {
   const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit,
+    total: 0,
+    totalPages: 0,
+  });
 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
@@ -19,25 +35,44 @@ const useProducts = () => {
   useEffect(() => {
     const controller = new AbortController();
 
-    let isActive = true;
-
     const fetchProducts = async () => {
       setIsLoading(true);
       setError("");
 
       try {
-        const response = await getAllProducts({
-          signal: controller.signal,
-        });
+        const response = await getAllProducts(
+          {
+            page,
+            limit,
+            search,
+            category,
+            sortBy,
+            available,
+            grouped: String(grouped),
+          },
+          {
+            signal: controller.signal,
+          },
+        );
 
         // Validate API response
         if (!Array.isArray(response.products)) {
           throw new Error("Invalid product response received.");
         }
 
-        if (isActive) {
-          setProducts(response.products);
-        }
+        if (controller.signal.aborted) return;
+
+        setProducts(response.products);
+        setCategories(response.categories || []);
+
+        setPagination(
+          response.pagination || {
+            page,
+            limit,
+            total: response.products.length,
+            totalPages: 1,
+          },
+        );
       } catch (error) {
         // Ignore cancelled requests
         if (
@@ -47,16 +82,14 @@ const useProducts = () => {
           return;
         }
 
-        if (isActive) {
-          setError(
-            getApiErrorMessage(
-              error,
-              "Unable to load FoodRest products.",
-            ),
-          );
-        }
+        setError(
+          getApiErrorMessage(
+            error,
+            "Unable to load FoodRest products.",
+          ),
+        );
       } finally {
-        if (isActive) {
+        if (!controller.signal.aborted) {
           setIsLoading(false);
         }
       }
@@ -64,15 +97,22 @@ const useProducts = () => {
 
     fetchProducts();
 
-    // Cleanup
-    return () => {
-      isActive = false;
-      controller.abort();
-    };
-  }, [reloadKey]);
+    return () => controller.abort();
+  }, [
+    page,
+    limit,
+    search,
+    category,
+    sortBy,
+    available,
+    grouped,
+    reloadKey,
+  ]);
 
   return {
     products,
+    categories,
+    pagination,
     isLoading,
     error,
     refetch,

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { FaPlus, FaMagnifyingGlass, FaPen, FaTrash } from "react-icons/fa6";
@@ -25,6 +25,14 @@ const Products = () => {
   const [reloadKey, setReloadKey] = useState(0);
   const [deletingId, setDeletingId] = useState(null);
 
+  const PAGE_SIZE = 20;
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    total: 0,
+    totalPages: 0,
+  });
+
   useEffect(() => {
     if (location.state?.successMessage) {
       navigate(location.pathname, {
@@ -34,6 +42,7 @@ const Products = () => {
     }
   }, [location.pathname, location.state, navigate]);
 
+  // Fetch products
   useEffect(() => {
     const controller = new AbortController();
 
@@ -42,9 +51,22 @@ const Products = () => {
       setError("");
 
       try {
-        const response = await getAllProducts({
-          signal: controller.signal,
-        });
+        const response = await getAllProducts(
+          {
+            page,
+            limit: PAGE_SIZE,
+            grouped: "false",
+            search,
+          },
+          {
+            signal: controller.signal,
+          },
+        );
+
+        if (!controller.signal.aborted) {
+          setProducts(response.products || []);
+          setPagination(response.pagination);
+        }
 
         if (!Array.isArray(response.products)) {
           throw new Error("Invalid product response.");
@@ -69,18 +91,9 @@ const Products = () => {
     fetchProducts();
 
     return () => controller.abort();
-  }, [reloadKey]);
+  }, [page, search, reloadKey]);
 
-  const filteredProducts = useMemo(() => {
-    const query = search.trim().toLowerCase();
-
-    return products.filter((product) =>
-      [product.title, product.category, product.size]
-        .join(" ")
-        .toLowerCase()
-        .includes(query),
-    );
-  }, [products, search]);
+  const filteredProducts = products;
 
   const handleDelete = async (product) => {
     const confirmed = window.confirm(
@@ -168,7 +181,10 @@ const Products = () => {
         <input
           type="search"
           value={search}
-          onChange={(event) => setSearch(event.target.value)}
+          onChange={(event) => {
+            setSearch(event.target.value);
+            setPage(1);
+          }}
           placeholder="Search title, category or size..."
           className="min-w-0 flex-1 bg-transparent py-3 text-sm text-blue-950 outline-none placeholder:text-gray-500 dark:text-white"
         />
@@ -375,6 +391,33 @@ const Products = () => {
           </tbody>
         </table>
       </div>
+
+      {/* Pagination */}
+      {pagination.totalPages > 1 && (
+        <div className="flex items-center justify-center gap-4">
+          <button
+            type="button"
+            disabled={page <= 1}
+            onClick={() => setPage((current) => current - 1)}
+            className="rounded-md border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-600 disabled:opacity-40 dark:border-gray-700 dark:text-gray-300"
+          >
+            Previous
+          </button>
+
+          <span className="text-sm text-gray-600 dark:text-gray-300">
+            Page {pagination.page} of {pagination.totalPages}
+          </span>
+
+          <button
+            type="button"
+            disabled={page >= pagination.totalPages}
+            onClick={() => setPage((current) => current + 1)}
+            className="rounded-md border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-600 disabled:opacity-40 dark:border-gray-700 dark:text-gray-300"
+          >
+            Next
+          </button>
+        </div>
+      )}
     </div>
   );
 };
