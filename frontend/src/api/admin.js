@@ -21,3 +21,27 @@ export const getSalesAnalytics = async (
 
   return response.data;
 };
+
+// Customer management
+export const getCustomers = async (params = {}, config = {}) => {
+  const response = await api.get("/admin/customers", {
+    ...config,
+    params,
+  });
+
+  return response.data;
+};
+
+export const getCustomerById = async (id, config = {}) => {
+  const response = await api.get(`/admin/customers/${id}`, config);
+  return response.data;
+};
+
+export const updateCustomerStatus = async (id, isActive) => {
+  const response = await api.patch(
+    `/admin/customers/${id}/status`,
+    { isActive },
+  );
+
+  return response.data;
+};

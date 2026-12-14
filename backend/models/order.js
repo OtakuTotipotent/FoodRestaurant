@@ -114,6 +114,16 @@ const orderSchema = new Schema(
       ],
       default: "Pending",
     },
+
+    deliveredAt: {
+      type: Date,
+      default: null,
+    },
+
+    deliveredAtEstimated: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,

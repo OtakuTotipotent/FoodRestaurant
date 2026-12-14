@@ -19,7 +19,8 @@ const auth = async (req, res, next) => {
     const { _id } = JWTService.verifyAccessToken(accessToken);
 
     const user = await User.findById(_id);
-    if (!user) {
+
+    if (!user || user.isActive === false) {
       return next({
         status: 401,
         message: "Unauthorized",

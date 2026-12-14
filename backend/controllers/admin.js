@@ -30,7 +30,6 @@ const createDailyAnalytics = (
 ) => {
   const days = new Map();
 
-  // Initialize every date, including dates with zero activity
   for (
     let date = new Date(startDate);
     date <= endDate;
@@ -42,15 +41,12 @@ const createDailyAnalytics = (
       date: key,
       revenue: 0,
       deliveredOrders: 0,
+      estimatedDeliveredOrders: 0,
       totalOrders: 0,
-      Pending: 0,
-      Confirmed: 0,
-      Preparing: 0,
-      Delivered: 0,
-      Cancelled: 0,
     });
   }
 
+  // Revenue and deliveries grouped by actual delivery date
   revenueRows.forEach((row) => {
     const day = days.get(row._id);
 
@@ -58,15 +54,16 @@ const createDailyAnalytics = (
 
     day.revenue = row.revenue;
     day.deliveredOrders = row.deliveredOrders;
+    day.estimatedDeliveredOrders = row.estimatedDeliveredOrders;
   });
 
+  // Orders placed grouped by creation date
   orderRows.forEach((row) => {
-    const day = days.get(row._id.date);
+    const day = days.get(row._id);
 
     if (!day) return;
 
-    day[row._id.status] = row.count;
-    day.totalOrders += row.count;
+    day.totalOrders = row.totalOrders;
   });
 
   return Array.from(days.values());
@@ -224,14 +221,15 @@ const adminController = {
   // Sales analytics
   async analytics(req, res, next) {
     try {
-      const { error, value } = analyticsQuerySchema.validate(req.query);
+      const { error, value } = analyticsQuerySchema.validate(
+        req.query,
+      );
 
       if (error) return next(error);
 
       const period = value.period;
       const numberOfDays = Number.parseInt(period, 10);
 
-      // Use complete UTC calendar days
       const endDate = new Date();
       endDate.setUTCHours(23, 59, 59, 999);
 
@@ -247,48 +245,38 @@ const adminController = {
       };
 
       const [
-        periodSummaryResult,
+        totalOrders,
+        deliveredSummaryResult,
+        cancelledOrders,
         revenueRows,
         orderRows,
         categoryRows,
       ] = await Promise.all([
-        // Period summary
+        // Orders placed during the selected period
+        Order.countDocuments({
+          createdAt: dateFilter,
+        }),
+
+        // Orders delivered during the selected period
         Order.aggregate([
           {
             $match: {
-              createdAt: dateFilter,
+              status: "Delivered",
+              deliveredAt: dateFilter,
             },
           },
           {
             $group: {
               _id: null,
 
-              totalOrders: { $sum: 1 },
+              deliveredOrders: { $sum: 1 },
 
-              deliveredOrders: {
+              deliveredRevenue: { $sum: "$bill" },
+
+              estimatedDeliveredOrders: {
                 $sum: {
                   $cond: [
-                    { $eq: ["$status", "Delivered"] },
-                    1,
-                    0,
-                  ],
-                },
-              },
-
-              deliveredRevenue: {
-                $sum: {
-                  $cond: [
-                    { $eq: ["$status", "Delivered"] },
-                    "$bill",
-                    0,
-                  ],
-                },
-              },
-
-              cancelledOrders: {
-                $sum: {
-                  $cond: [
-                    { $eq: ["$status", "Cancelled"] },
+                    { $eq: ["$deliveredAtEstimated", true] },
                     1,
                     0,
                   ],
@@ -298,11 +286,52 @@ const adminController = {
           },
         ]),
 
-        // Revenue by order creation date, delivered orders only
+        // Cancellation timestamp approximated by updatedAt
+        Order.countDocuments({
+          status: "Cancelled",
+          updatedAt: dateFilter,
+        }),
+
+        // Daily delivered revenue, grouped by deliveredAt
         Order.aggregate([
           {
             $match: {
               status: "Delivered",
+              deliveredAt: dateFilter,
+            },
+          },
+          {
+            $group: {
+              _id: {
+                $dateToString: {
+                  format: "%Y-%m-%d",
+                  date: "$deliveredAt",
+                  timezone: "UTC",
+                },
+              },
+
+              revenue: { $sum: "$bill" },
+
+              deliveredOrders: { $sum: 1 },
+
+              estimatedDeliveredOrders: {
+                $sum: {
+                  $cond: [
+                    { $eq: ["$deliveredAtEstimated", true] },
+                    1,
+                    0,
+                  ],
+                },
+              },
+            },
+          },
+          { $sort: { _id: 1 } },
+        ]),
+
+        // Daily order creation volume
+        Order.aggregate([
+          {
+            $match: {
               createdAt: dateFilter,
             },
           },
@@ -312,47 +341,22 @@ const adminController = {
                 $dateToString: {
                   format: "%Y-%m-%d",
                   date: "$createdAt",
+                  timezone: "UTC",
                 },
               },
 
-              revenue: { $sum: "$bill" },
-              deliveredOrders: { $sum: 1 },
+              totalOrders: { $sum: 1 },
             },
           },
           { $sort: { _id: 1 } },
         ]),
 
-        // Order counts grouped by order creation date and status
-        Order.aggregate([
-          {
-            $match: {
-              createdAt: dateFilter,
-            },
-          },
-          {
-            $group: {
-              _id: {
-                date: {
-                  $dateToString: {
-                    format: "%Y-%m-%d",
-                    date: "$createdAt",
-                  },
-                },
-                status: "$status",
-              },
-
-              count: { $sum: 1 },
-            },
-          },
-          { $sort: { "_id.date": 1 } },
-        ]),
-
-        // Category sales from delivered orders only
+        // Category sales, grouped by delivery date
         Order.aggregate([
           {
             $match: {
               status: "Delivered",
-              createdAt: dateFilter,
+              deliveredAt: dateFilter,
             },
           },
           { $unwind: "$items" },
@@ -368,15 +372,14 @@ const adminController = {
         ]),
       ]);
 
-      const summary = periodSummaryResult[0] || {
-        totalOrders: 0,
+      const summary = deliveredSummaryResult[0] || {
         deliveredOrders: 0,
         deliveredRevenue: 0,
-        cancelledOrders: 0,
+        estimatedDeliveredOrders: 0,
       };
 
-      const deliveredRevenue = summary.deliveredRevenue || 0;
       const deliveredOrders = summary.deliveredOrders || 0;
+      const deliveredRevenue = summary.deliveredRevenue || 0;
 
       const dailyTrends = createDailyAnalytics(
         startDate,
@@ -386,7 +389,7 @@ const adminController = {
       );
 
       return res.status(200).json({
-        message: "Sales analytics fetched successfully.",
+        message: "Delivery-date analytics fetched successfully.",
 
         analytics: {
           period,
@@ -397,9 +400,9 @@ const adminController = {
           },
 
           summary: {
-            totalOrders: summary.totalOrders || 0,
+            totalOrders,
             deliveredOrders,
-            cancelledOrders: summary.cancelledOrders || 0,
+            cancelledOrders,
             deliveredRevenue,
 
             averageDeliveredOrderValue:
@@ -408,6 +411,9 @@ const adminController = {
                   (deliveredRevenue / deliveredOrders).toFixed(2),
                 )
                 : 0,
+
+            estimatedDeliveredOrders:
+              summary.estimatedDeliveredOrders || 0,
           },
 
           dailyTrends,

@@ -34,6 +34,9 @@ class OrderDTO {
     this.status = order.status;
     this.createdAt = order.createdAt;
     this.updatedAt = order.updatedAt;
+
+    this.deliveredAt = order.deliveredAt || null;
+    this.deliveredAtEstimated = order.deliveredAtEstimated || false;
   }
 }
 

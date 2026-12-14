@@ -523,12 +523,11 @@ const Dashboard = () => {
             <article className="min-w-0 overflow-hidden rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900 sm:p-5">
               <div className="mb-5">
                 <h3 className="font-semibold text-green-600">
-                  Delivered revenue by order date
+                  Delivered revenue by delivery date
                 </h3>
 
                 <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                  Revenue from delivered orders, grouped by the date they were
-                  placed.
+                  Revenue grouped by the actual delivery date.
                 </p>
               </div>
 
@@ -595,6 +594,14 @@ const Dashboard = () => {
                   </div>
                 )}
               </div>
+
+              {analytics?.summary?.estimatedDeliveredOrders > 0 && (
+                <p className="text-xs text-yellow-700 dark:text-yellow-400">
+                  {analytics.summary.estimatedDeliveredOrders} older delivered
+                  orders use estimated delivery dates based on their last
+                  update.
+                </p>
+              )}
             </article>
 
             {/* Orders trend and category performance */}
