@@ -25,10 +25,16 @@ const userSchema = new Schema(
       enum: ["customer", "admin"],
       default: "customer",
     },
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
   },
   {
     timestamps: true,
   },
 );
+
+userSchema.index({ role: 1, createdAt: -1 });
 
 module.exports = mongoose.model("User", userSchema, "User");

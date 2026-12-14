@@ -141,6 +141,12 @@ const authController = {
         return next(error);
       }
 
+      if (user.isActive === false) {
+        return res.status(403).json({
+          message: "Your account is disabled. Please contact FoodRest support.",
+        });
+      }
+
       // Generate Token
       const accessToken = JWTService.signAccessToken({ _id: user._id }, "30m");
       const refreshToken = JWTService.signRefreshToken(
@@ -250,7 +256,7 @@ const authController = {
       // Find user
       const user = await User.findById(id);
 
-      if (!user) {
+      if (!user || user.isActive === false) {
         await RefreshToken.deleteOne({
           token: ogRefreshToken,
         });
@@ -258,7 +264,7 @@ const authController = {
         clearAuthCookies(res);
 
         return res.status(401).json({
-          message: "Unauthorized",
+          message: "Your account is no longer active.",
           user: null,
           auth: false,
         });

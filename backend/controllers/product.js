@@ -1,7 +1,10 @@
 const fs = require("fs/promises");
 const path = require("path");
 const Joi = require("joi");
+const mongoose = require("mongoose");
 
+const Order = require("../models/order");
+const recordInventoryMovement = require("../services/inventoryLedger");
 const FoodProduct = require("../models/product");
 const FoodProductDTO = require("../utils/productDTO");
 
@@ -33,6 +36,8 @@ const productSchema = Joi.object({
   price: Joi.number().min(0).precision(2).required(),
 
   size: Joi.string().valid(...PRODUCT_SIZES).required(),
+
+  stockReason: Joi.string().trim().max(300).allow(""),
 
   isAvailable: Joi.boolean().required(),
 });
@@ -167,10 +172,43 @@ const productController = {
         );
       }
 
-      const product = await FoodProduct.create({
-        ...data,
-        imagePath: createImageUrl(req.file.filename),
-      });
+      const session = await mongoose.startSession();
+
+      let product;
+
+      try {
+        await session.withTransaction(async () => {
+          const [createdProduct] = await FoodProduct.create(
+            [
+              {
+                ...data,
+                imagePath: createImageUrl(req.file.filename),
+              },
+            ],
+            { session },
+          );
+
+          product = createdProduct;
+
+          // Record the product's opening inventory
+          await recordInventoryMovement(
+            {
+              productId: product._id,
+              productTitle: product.title,
+              productSize: product.size,
+              movementType: "opening_balance",
+              quantityChange: product.quantity,
+              quantityBefore: 0,
+              quantityAfter: product.quantity,
+              reason: "Initial product inventory.",
+              performedBy: req.user._id,
+            },
+            session,
+          );
+        });
+      } finally {
+        await session.endSession();
+      }
 
       return res.status(201).json({
         message: "New food product created successfully.",
@@ -250,61 +288,89 @@ const productController = {
         title: normalizeTitle(value.title),
       };
 
-      const existingProduct = await FoodProduct.findById(
-        idValue.id,
-      );
+      const session = await mongoose.startSession();
 
-      if (!existingProduct) {
-        await removeFile(req.file?.path);
+      let updatedProduct;
+      let previousImage;
 
-        return next(
-          createHttpError(404, "Product not found."),
-        );
+      try {
+        await session.withTransaction(async () => {
+          const existingProduct = await FoodProduct.findById(
+            idValue.id,
+          ).session(session);
+
+          if (!existingProduct) {
+            throw createHttpError(404, "Product not found.");
+          }
+
+          const duplicate = await FoodProduct.findOne({
+            title: data.title,
+            size: data.size,
+            _id: { $ne: idValue.id },
+          })
+            .collation({ locale: "en", strength: 2 })
+            .session(session);
+
+          if (duplicate) {
+            throw createHttpError(
+              409,
+              "A product with this name and size already exists.",
+            );
+          }
+
+          previousImage = existingProduct.imagePath;
+
+          const quantityBefore = existingProduct.quantity;
+          const quantityAfter = data.quantity;
+          const quantityChange = quantityAfter - quantityBefore;
+
+          updatedProduct = await FoodProduct.findByIdAndUpdate(
+            idValue.id,
+            {
+              ...data,
+
+              ...(req.file && {
+                imagePath: createImageUrl(req.file.filename),
+              }),
+            },
+            {
+              new: true,
+              runValidators: true,
+              session,
+            },
+          );
+
+          if (quantityChange !== 0) {
+            await recordInventoryMovement(
+              {
+                productId: existingProduct._id,
+                productTitle: data.title,
+                productSize: data.size,
+
+                movementType:
+                  quantityChange > 0
+                    ? "stock_received"
+                    : "manual_adjustment",
+
+                quantityChange,
+                quantityBefore,
+                quantityAfter,
+
+                reason:
+                  req.body.stockReason?.trim() ||
+                  "Inventory quantity changed through product editing.",
+
+                performedBy: req.user._id,
+              },
+              session,
+            );
+          }
+        });
+      } finally {
+        await session.endSession();
       }
 
-      const duplicate = await findDuplicate(
-        data.title,
-        data.size,
-        idValue.id,
-      );
-
-      if (duplicate) {
-        await removeFile(req.file?.path);
-
-        return next(
-          createHttpError(
-            409,
-            "A product with this name and size already exists.",
-          ),
-        );
-      }
-
-      const previousImage = existingProduct.imagePath;
-
-      const updatedProduct = await FoodProduct.findByIdAndUpdate(
-        idValue.id,
-        {
-          ...data,
-
-          ...(req.file && {
-            imagePath: createImageUrl(req.file.filename),
-          }),
-        },
-        {
-          new: true,
-          runValidators: true,
-        },
-      );
-
-      if (!updatedProduct) {
-        await removeFile(req.file?.path);
-
-        return next(
-          createHttpError(404, "Product not found."),
-        );
-      }
-
-      // Delete old image only after successful DB update
+      // Delete the previous image only after transaction success
       if (req.file) {
         await removeManagedImage(previousImage);
       }
@@ -315,7 +381,6 @@ const productController = {
       });
     } catch (error) {
       await removeFile(req.file?.path);
-
       return handleDuplicateError(error, next);
     }
   },
@@ -327,14 +392,60 @@ const productController = {
 
       if (error) return next(error);
 
-      const product = await FoodProduct.findByIdAndDelete(
-        value.id,
-      );
+      const activeOrder = await Order.findOne({
+        "items.product": value.id,
+        status: {
+          $in: ["Pending", "Confirmed", "Preparing"],
+        },
+      });
 
-      if (!product) {
+      if (activeOrder) {
         return next(
-          createHttpError(404, "Product not found."),
+          createHttpError(
+            409,
+            "This product is referenced by an active order and cannot be deleted yet.",
+          ),
         );
+      }
+
+      const session = await mongoose.startSession();
+
+      let product;
+
+      try {
+        await session.withTransaction(async () => {
+          product = await FoodProduct.findById(
+            value.id,
+          ).session(session);
+
+          if (!product) {
+            throw createHttpError(404, "Product not found.");
+          }
+
+          if (product.quantity > 0) {
+            await recordInventoryMovement(
+              {
+                productId: product._id,
+                productTitle: product.title,
+                productSize: product.size,
+                movementType: "product_removed",
+                quantityChange: -product.quantity,
+                quantityBefore: product.quantity,
+                quantityAfter: 0,
+                reason: "Remaining inventory written off during product removal.",
+                performedBy: req.user._id,
+              },
+              session,
+            );
+          }
+
+          await FoodProduct.deleteOne(
+            { _id: product._id },
+            { session },
+          );
+        });
+      } finally {
+        await session.endSession();
       }
 
       await removeManagedImage(product.imagePath);

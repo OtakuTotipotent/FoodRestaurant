@@ -6,6 +6,7 @@ class UserDTO {
     this.username = user.username;
     this.fullname = user.fullname;
     this.role = user.role;
+    this.isActive = user.isActive !== false;
   }
 }
 

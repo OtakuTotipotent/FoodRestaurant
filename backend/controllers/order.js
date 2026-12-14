@@ -1,9 +1,8 @@
-const mongoose = require("mongoose");
 const Joi = require("joi");
-
+const mongoose = require("mongoose");
 const Order = require("../models/order");
 const FoodProduct = require("../models/product");
-
+const recordInventoryMovement = require("../services/inventoryLedger");
 const OrderDTO = require("../utils/orderDTO");
 
 const ORDER_STATUSES = [
@@ -125,6 +124,7 @@ const orderController = {
 
             const orderItems = [];
             let bill = 0;
+            const inventoryMovements = [];
 
             for (const item of items) {
               const product = productMap.get(item.productId);
@@ -168,6 +168,18 @@ const orderController = {
                 );
               }
 
+              inventoryMovements.push({
+                productId: product._id,
+                productTitle: product.title,
+                productSize: product.size,
+                movementType: "sale",
+                quantityChange: -item.quantity,
+                quantityBefore: product.quantity,
+                quantityAfter: product.quantity - item.quantity,
+                reason: "Inventory reserved for customer order.",
+                performedBy: req.user._id,
+              });
+
               // Always calculate prices from the database
               const price = Number(product.price);
 
@@ -203,6 +215,16 @@ const orderController = {
               ],
               { session },
             );
+
+            for (const movement of inventoryMovements) {
+              await recordInventoryMovement(
+                {
+                  ...movement,
+                  orderId: order._id,
+                },
+                session,
+              );
+            }
 
             createdOrder = order;
           },
@@ -371,16 +393,46 @@ const orderController = {
             );
           }
 
-          // Restore reserved stock
+          // Restore reserved stock and record inventory movements
           for (const item of order.items) {
+            const product = await FoodProduct.findById(
+              item.product,
+            ).session(session);
+
+            if (!product) {
+              throw createHttpError(
+                409,
+                `Cannot restore stock: ${item.title} no longer exists in inventory.`,
+              );
+            }
+
+            const quantityBefore = product.quantity;
+            const quantityAfter = quantityBefore + item.quantity;
+
             await FoodProduct.updateOne(
-              { _id: item.product },
+              { _id: product._id },
               {
                 $inc: {
                   quantity: item.quantity,
                 },
               },
               { session },
+            );
+
+            await recordInventoryMovement(
+              {
+                productId: product._id,
+                productTitle: item.title,
+                productSize: item.size,
+                movementType: "cancellation_return",
+                quantityChange: item.quantity,
+                quantityBefore,
+                quantityAfter,
+                reason: "Stock restored after customer cancellation.",
+                orderId: order._id,
+                performedBy: req.user._id,
+              },
+              session,
             );
           }
 
@@ -448,19 +500,52 @@ const orderController = {
             );
           }
 
-          // Restore stock when admin cancels an order
-          if (value.status === "Cancelled") {
-            for (const item of order.items) {
-              await FoodProduct.updateOne(
-                { _id: item.product },
-                {
-                  $inc: {
-                    quantity: item.quantity,
-                  },
-                },
-                { session },
+          // Restore reserved stock and record inventory movements
+          for (const item of order.items) {
+            const product = await FoodProduct.findById(
+              item.product,
+            ).session(session);
+
+            if (!product) {
+              throw createHttpError(
+                409,
+                `Cannot restore stock: ${item.title} no longer exists in inventory.`,
               );
             }
+
+            const quantityBefore = product.quantity;
+            const quantityAfter = quantityBefore + item.quantity;
+
+            await FoodProduct.updateOne(
+              { _id: product._id },
+              {
+                $inc: {
+                  quantity: item.quantity,
+                },
+              },
+              { session },
+            );
+
+            await recordInventoryMovement(
+              {
+                productId: product._id,
+                productTitle: item.title,
+                productSize: item.size,
+                movementType: "cancellation_return",
+                quantityChange: item.quantity,
+                quantityBefore,
+                quantityAfter,
+                reason: "Stock restored after admin cancellation.",
+                orderId: order._id,
+                performedBy: req.user._id,
+              },
+              session,
+            );
+          }
+
+          if (value.status === "Delivered") {
+            order.deliveredAt = new Date();
+            order.deliveredAtEstimated = false;
           }
 
           order.status = value.status;
