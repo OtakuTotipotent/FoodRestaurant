@@ -13,4 +13,6 @@ router.use(auth, authorize("admin"));
 // Dashboard overview
 router.get("/dashboard", adminController.dashboard);
 
+router.get("/analytics", adminController.analytics);
+
 module.exports = router;

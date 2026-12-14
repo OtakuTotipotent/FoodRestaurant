@@ -14,15 +14,19 @@ import {
   PieChart,
   Pie,
   Cell,
-  Tooltip,
   BarChart,
   Bar,
+  LineChart,
+  Line,
+  Legend,
   XAxis,
   YAxis,
   CartesianGrid,
+  Tooltip,
 } from "recharts";
 
 import { getDashboardStats } from "../../api/admin";
+import useAdminAnalytics from "../../hooks/useAdminAnalytics";
 
 import StatCard from "../../components/admin/StatCard";
 import StatusBadge from "../../components/admin/StatusBadge";
@@ -54,15 +58,29 @@ const formatDate = (date) => {
 
 const formatOrderNumber = (id) => `#${String(id).slice(-8).toUpperCase()}`;
 
+const formatChartDate = (date) => {
+  return new Intl.DateTimeFormat("en-PK", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  }).format(new Date(`${date}T00:00:00Z`));
+};
+
 const Dashboard = () => {
   const { isDarkMode } = useTheme();
-
   const [dashboard, setDashboard] = useState(null);
-
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
-
   const [reloadKey, setReloadKey] = useState(0);
+
+  const [analyticsPeriod, setAnalyticsPeriod] = useState("30d");
+
+  const {
+    analytics,
+    isLoading: analyticsLoading,
+    error: analyticsError,
+    refetch: refetchAnalytics,
+  } = useAdminAnalytics(analyticsPeriod);
 
   const refetch = useCallback(() => {
     setReloadKey((current) => current + 1);
@@ -190,15 +208,31 @@ const Dashboard = () => {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={refetch}
-          disabled={isLoading}
-          className="inline-flex shrink-0 items-center gap-2 rounded-md border border-gray-200 bg-white px-3 py-2.5 text-sm font-semibold text-gray-600 transition hover:border-green-600/50 hover:text-green-600 disabled:opacity-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 sm:px-4"
-        >
-          <FaRotateRight className={isLoading ? "animate-spin" : ""} />
-          Refresh
-        </button>
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <select
+            value={analyticsPeriod}
+            onChange={(event) => setAnalyticsPeriod(event.target.value)}
+            aria-label="Sales analytics period"
+            className="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-sm font-medium text-gray-600 outline-none focus:border-green-600 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200"
+          >
+            <option value="7d">Last 7 days</option>
+            <option value="30d">Last 30 days</option>
+            <option value="90d">Last 90 days</option>
+          </select>
+
+          <button
+            type="button"
+            onClick={() => {
+              refetch();
+              refetchAnalytics();
+            }}
+            disabled={isLoading}
+            className="inline-flex shrink-0 items-center gap-2 rounded-md border border-gray-200 bg-white px-3 py-2.5 text-sm font-semibold text-gray-600 transition hover:border-green-600/50 hover:text-green-600 disabled:opacity-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 sm:px-4"
+          >
+            <FaRotateRight className={isLoading ? "animate-spin" : ""} />
+            Refresh
+          </button>
+        </div>
       </div>
 
       {/* Error */}
@@ -414,6 +448,315 @@ const Dashboard = () => {
           </article>
         </section>
       )}
+
+      {/* Sales analytics */}
+      <section className="grid min-w-0 gap-5">
+        <div className="min-w-0">
+          <h2 className="text-xl font-bold text-green-600">Sales analytics</h2>
+
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            Sales and order activity for the selected period.
+          </p>
+        </div>
+
+        {analyticsError && (
+          <div
+            role="alert"
+            className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300"
+          >
+            {analyticsError}
+            <button
+              type="button"
+              onClick={refetchAnalytics}
+              className="ml-3 font-semibold underline"
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
+        {/* Period summary */}
+        <div className="grid min-w-0 grid-cols-2 gap-3 xl:grid-cols-4">
+          {[
+            {
+              label: "Orders placed",
+              value: analytics?.summary.totalOrders ?? 0,
+            },
+            {
+              label: "Delivered orders",
+              value: analytics?.summary.deliveredOrders ?? 0,
+            },
+            {
+              label: "Delivered revenue",
+              value: formatPrice(analytics?.summary.deliveredRevenue ?? 0),
+            },
+            {
+              label: "Average delivered order",
+              value: formatPrice(
+                analytics?.summary.averageDeliveredOrderValue ?? 0,
+              ),
+            },
+          ].map((item) => (
+            <article
+              key={item.label}
+              className="min-w-0 rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900"
+            >
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                {item.label}
+              </p>
+
+              <p className="mt-2 wrap-break-word text-lg font-bold text-blue-950 dark:text-white">
+                {analyticsLoading && !analytics ? "—" : item.value}
+              </p>
+            </article>
+          ))}
+        </div>
+
+        {analyticsLoading && !analytics ? (
+          <div className="grid gap-5 xl:grid-cols-2">
+            <div className="h-80 animate-pulse rounded-lg bg-gray-100 dark:bg-gray-800" />
+            <div className="h-80 animate-pulse rounded-lg bg-gray-100 dark:bg-gray-800" />
+          </div>
+        ) : analytics ? (
+          <>
+            {/* Revenue trend */}
+            <article className="min-w-0 overflow-hidden rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900 sm:p-5">
+              <div className="mb-5">
+                <h3 className="font-semibold text-green-600">
+                  Delivered revenue by order date
+                </h3>
+
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                  Revenue from delivered orders, grouped by the date they were
+                  placed.
+                </p>
+              </div>
+
+              <div className="h-64 w-full min-w-0 sm:h-80">
+                {analytics.dailyTrends.some((item) => item.revenue > 0) ? (
+                  <LineChart
+                    data={analytics.dailyTrends}
+                    responsive
+                    style={{ width: "100%", height: "100%" }}
+                    margin={{ top: 8, right: 12, bottom: 4, left: 0 }}
+                  >
+                    <CartesianGrid
+                      stroke={chartGridColor}
+                      strokeDasharray="3 3"
+                      vertical={false}
+                    />
+
+                    <XAxis
+                      dataKey="date"
+                      tickFormatter={formatChartDate}
+                      tick={{ fill: chartTextColor, fontSize: 10 }}
+                      tickLine={false}
+                      axisLine={false}
+                      minTickGap={20}
+                    />
+
+                    <YAxis
+                      tickFormatter={(value) =>
+                        value >= 1000 ? `${(value / 1000).toFixed(1)}k` : value
+                      }
+                      tick={{ fill: chartTextColor, fontSize: 10 }}
+                      tickLine={false}
+                      axisLine={false}
+                      width={42}
+                    />
+
+                    <Tooltip
+                      labelFormatter={formatChartDate}
+                      formatter={(value) => [
+                        formatPrice(value),
+                        "Delivered revenue",
+                      ]}
+                      contentStyle={{
+                        backgroundColor: isDarkMode ? "#111827" : "#FFFFFF",
+                        border: `1px solid ${chartGridColor}`,
+                        borderRadius: "8px",
+                        color: chartTextColor,
+                      }}
+                    />
+
+                    <Line
+                      type="monotone"
+                      dataKey="revenue"
+                      name="Delivered revenue"
+                      stroke="#16A34A"
+                      strokeWidth={3}
+                      dot={false}
+                      activeDot={{ r: 5 }}
+                    />
+                  </LineChart>
+                ) : (
+                  <div className="flex h-full items-center justify-center text-sm text-gray-500 dark:text-gray-400">
+                    No delivered revenue recorded during this period.
+                  </div>
+                )}
+              </div>
+            </article>
+
+            {/* Orders trend and category performance */}
+            <div className="grid min-w-0 gap-5 xl:grid-cols-2">
+              <article className="min-w-0 overflow-hidden rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900 sm:p-5">
+                <h3 className="font-semibold text-green-600">
+                  Daily order activity
+                </h3>
+
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                  Orders placed and delivered-order count by order date.
+                </p>
+
+                <div className="mt-5 h-64 w-full min-w-0">
+                  <LineChart
+                    data={analytics.dailyTrends}
+                    responsive
+                    style={{ width: "100%", height: "100%" }}
+                    margin={{ top: 8, right: 12, bottom: 4, left: 0 }}
+                  >
+                    <CartesianGrid
+                      stroke={chartGridColor}
+                      strokeDasharray="3 3"
+                      vertical={false}
+                    />
+
+                    <XAxis
+                      dataKey="date"
+                      tickFormatter={formatChartDate}
+                      tick={{ fill: chartTextColor, fontSize: 10 }}
+                      tickLine={false}
+                      axisLine={false}
+                      minTickGap={20}
+                    />
+
+                    <YAxis
+                      allowDecimals={false}
+                      tick={{ fill: chartTextColor, fontSize: 10 }}
+                      tickLine={false}
+                      axisLine={false}
+                      width={32}
+                    />
+
+                    <Tooltip
+                      labelFormatter={formatChartDate}
+                      contentStyle={{
+                        backgroundColor: isDarkMode ? "#111827" : "#FFFFFF",
+                        border: `1px solid ${chartGridColor}`,
+                        borderRadius: "8px",
+                        color: chartTextColor,
+                      }}
+                    />
+
+                    <Legend />
+
+                    <Line
+                      type="monotone"
+                      dataKey="totalOrders"
+                      name="Orders placed"
+                      stroke="#16A34A"
+                      strokeWidth={2.5}
+                      dot={false}
+                    />
+
+                    <Line
+                      type="monotone"
+                      dataKey="deliveredOrders"
+                      name="Delivered orders"
+                      stroke="#3B82F6"
+                      strokeWidth={2.5}
+                      dot={false}
+                    />
+                  </LineChart>
+                </div>
+              </article>
+
+              <article className="min-w-0 overflow-hidden rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900 sm:p-5">
+                <h3 className="font-semibold text-green-600">
+                  Best-performing categories
+                </h3>
+
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                  Delivered product revenue during the selected period.
+                </p>
+
+                {analytics.categoryPerformance.length > 0 ? (
+                  <div
+                    className="mt-5 w-full min-w-0"
+                    style={{
+                      height: Math.max(
+                        230,
+                        analytics.categoryPerformance.length * 48,
+                      ),
+                    }}
+                  >
+                    <BarChart
+                      data={analytics.categoryPerformance}
+                      layout="vertical"
+                      responsive
+                      style={{ width: "100%", height: "100%" }}
+                      margin={{ top: 5, right: 12, bottom: 5, left: 0 }}
+                    >
+                      <CartesianGrid
+                        stroke={chartGridColor}
+                        strokeDasharray="3 3"
+                        horizontal={false}
+                      />
+
+                      <XAxis
+                        type="number"
+                        tickFormatter={(value) =>
+                          value >= 1000
+                            ? `${(value / 1000).toFixed(1)}k`
+                            : value
+                        }
+                        tick={{ fill: chartTextColor, fontSize: 10 }}
+                        tickLine={false}
+                        axisLine={false}
+                      />
+
+                      <YAxis
+                        type="category"
+                        dataKey="category"
+                        width={100}
+                        tick={{ fill: chartTextColor, fontSize: 11 }}
+                        tickLine={false}
+                        axisLine={false}
+                      />
+
+                      <Tooltip
+                        formatter={(value) => [formatPrice(value), "Revenue"]}
+                        contentStyle={{
+                          backgroundColor: isDarkMode ? "#111827" : "#FFFFFF",
+                          border: `1px solid ${chartGridColor}`,
+                          borderRadius: "8px",
+                          color: chartTextColor,
+                        }}
+                      />
+
+                      <Bar
+                        dataKey="revenue"
+                        name="Revenue"
+                        fill="#16A34A"
+                        radius={[0, 5, 5, 0]}
+                        maxBarSize={24}
+                      />
+                    </BarChart>
+                  </div>
+                ) : (
+                  <div className="flex h-64 items-center justify-center text-center text-sm text-gray-500 dark:text-gray-400">
+                    No delivered category sales recorded during this period.
+                  </div>
+                )}
+              </article>
+            </div>
+          </>
+        ) : (
+          <div className="rounded-lg border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
+            Sales analytics are not available.
+          </div>
+        )}
+      </section>
 
       {/* Recent orders */}
       <section className="min-w-0 overflow-hidden rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900 sm:p-5">
