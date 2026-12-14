@@ -1,3 +1,22 @@
+const normalizeImagePath = (imagePath) => {
+  if (!imagePath) return "";
+
+  try {
+    const pathname = new URL(
+      imagePath,
+      "http://foodrest.local",
+    ).pathname;
+
+    if (pathname.startsWith("/public/uploads/")) {
+      return pathname;
+    }
+
+    return imagePath;
+  } catch {
+    return imagePath;
+  }
+};
+
 class FoodProductDTO {
   constructor(foodProduct) {
     this._id = foodProduct._id;
@@ -8,7 +27,7 @@ class FoodProductDTO {
     this.price = foodProduct.price;
     this.size = foodProduct.size;
     this.isAvailable = foodProduct.isAvailable;
-    this.image = foodProduct.imagePath;
+    this.image = normalizeImagePath(foodProduct.imagePath);
     this.createdAt = foodProduct.createdAt;
   }
 }

@@ -3,11 +3,6 @@ const path = require("path");
 const Joi = require("joi");
 
 const FoodProduct = require("../models/product");
-
-const {
-  BACKEND_SERVER_PATH,
-} = require("../configs/index");
-
 const FoodProductDTO = require("../utils/productDTO");
 
 const uploadDirectory = path.resolve(
@@ -67,9 +62,12 @@ const removeFile = async (filePath) => {
 // Resolve only images managed by this application
 const getManagedImagePath = (imageUrl) => {
   try {
-    const pathname = new URL(imageUrl).pathname;
-    const marker = "/public/uploads/";
+    const pathname = new URL(
+      imageUrl,
+      "http://foodrest.local",
+    ).pathname;
 
+    const marker = "/public/uploads/";
     const markerIndex = pathname.lastIndexOf(marker);
 
     if (markerIndex === -1) return null;
@@ -78,10 +76,7 @@ const getManagedImagePath = (imageUrl) => {
       pathname.slice(markerIndex + marker.length),
     );
 
-    if (
-      !filename ||
-      filename !== path.basename(filename)
-    ) {
+    if (!filename || filename !== path.basename(filename)) {
       return null;
     }
 
@@ -101,9 +96,7 @@ const removeManagedImage = async (imageUrl) => {
 
 // Generate public URL for uploaded image
 const createImageUrl = (filename) => {
-  const baseUrl = BACKEND_SERVER_PATH.replace(/\/+$/, "");
-
-  return `${baseUrl}/public/uploads/${filename}`;
+  return `/public/uploads/${filename}`;
 };
 
 // Find duplicate title + size, ignoring capitalization
