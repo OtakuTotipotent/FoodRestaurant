@@ -39,7 +39,9 @@ const STATUS_COLORS = {
   Pending: "#EAB308",
   Confirmed: "#3B82F6",
   Preparing: "#F97316",
+  "Ready for Pickup": "#A855F7",
   Delivered: "#16A34A",
+  Completed: "#15803D",
   Cancelled: "#EF4444",
 };
 
@@ -56,7 +58,11 @@ const formatDate = (date) => {
   }).format(parsedDate);
 };
 
-const formatOrderNumber = (id) => `#${String(id).slice(-8).toUpperCase()}`;
+const formatOrderNumber = (order) =>
+  order?.orderNumber ||
+  `#${String(order?._id || "")
+    .slice(-8)
+    .toUpperCase()}`;
 
 const formatChartDate = (date) => {
   return new Intl.DateTimeFormat("en-PK", {
@@ -154,7 +160,7 @@ const Dashboard = () => {
     {
       title: "Processing orders",
       value: summary?.processingOrders ?? 0,
-      caption: "Confirmed or being prepared",
+      caption: "Confirmed, being prepared or ready for pickup",
       icon: FaClock,
       iconStyle:
         "bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300",
@@ -168,9 +174,9 @@ const Dashboard = () => {
         "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300",
     },
     {
-      title: "Delivered revenue",
+      title: "Fulfilled revenue",
       value: formatPrice(summary?.deliveredRevenue ?? 0),
-      caption: "Revenue from delivered orders only",
+      caption: "Revenue from delivered and collected orders",
       icon: FaDollarSign,
     },
   ];
@@ -195,7 +201,7 @@ const Dashboard = () => {
       {/* Heading */}
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-blue-950 dark:text-white">
+          <p className="text-sm font-semibold text-gray-900 dark:text-white">
             Overview
           </p>
 
@@ -352,7 +358,7 @@ const Dashboard = () => {
                           {item.status}
                         </p>
 
-                        <p className="text-sm font-semibold text-blue-950 dark:text-white">
+                        <p className="text-sm font-semibold text-gray-900 dark:text-white">
                           {item.count}
                         </p>
                       </div>
@@ -487,7 +493,7 @@ const Dashboard = () => {
               value: analytics?.summary.deliveredOrders ?? 0,
             },
             {
-              label: "Delivered revenue",
+              label: "Fulfilled revenue",
               value: formatPrice(analytics?.summary.deliveredRevenue ?? 0),
             },
             {
@@ -505,7 +511,7 @@ const Dashboard = () => {
                 {item.label}
               </p>
 
-              <p className="mt-2 wrap-break-word text-lg font-bold text-blue-950 dark:text-white">
+              <p className="mt-2 wrap-break-word text-lg font-bold text-gray-900 dark:text-white">
                 {analyticsLoading && !analytics ? "—" : item.value}
               </p>
             </article>
@@ -523,7 +529,7 @@ const Dashboard = () => {
             <article className="min-w-0 overflow-hidden rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900 sm:p-5">
               <div className="mb-5">
                 <h3 className="font-semibold text-green-600">
-                  Delivered revenue by delivery date
+                  Fulfilled revenue by completion date
                 </h3>
 
                 <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
@@ -568,7 +574,7 @@ const Dashboard = () => {
                       labelFormatter={formatChartDate}
                       formatter={(value) => [
                         formatPrice(value),
-                        "Delivered revenue",
+                        "Fulfilled revenue",
                       ]}
                       contentStyle={{
                         backgroundColor: isDarkMode ? "#111827" : "#FFFFFF",
@@ -581,7 +587,7 @@ const Dashboard = () => {
                     <Line
                       type="monotone"
                       dataKey="revenue"
-                      name="Delivered revenue"
+                      name="Fulfilled revenue"
                       stroke="#16A34A"
                       strokeWidth={3}
                       dot={false}
@@ -684,7 +690,8 @@ const Dashboard = () => {
                 </h3>
 
                 <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                  Delivered product revenue during the selected period.
+                  Product revenue from delivered and collected orders during the
+                  selected period.
                 </p>
 
                 {analytics.categoryPerformance.length > 0 ? (
@@ -786,7 +793,7 @@ const Dashboard = () => {
                 >
                   <div className="flex min-w-0 items-center justify-between gap-2">
                     <p className="truncate text-sm font-semibold text-green-600">
-                      {formatOrderNumber(order._id)}
+                      {formatOrderNumber(order)}
                     </p>
 
                     <StatusBadge status={order.status} />
@@ -798,7 +805,7 @@ const Dashboard = () => {
                         Customer
                       </p>
 
-                      <p className="mt-1 truncate font-medium text-blue-950 dark:text-white">
+                      <p className="mt-1 truncate font-medium text-gray-900 dark:text-white">
                         {order.delivery?.customerName ||
                           order.user?.fullname ||
                           "Customer"}
@@ -849,7 +856,7 @@ const Dashboard = () => {
                       className="border-b border-gray-100 last:border-0 dark:border-gray-800"
                     >
                       <td className="truncate py-4 font-semibold text-green-600">
-                        {formatOrderNumber(order._id)}
+                        {formatOrderNumber(order)}
                       </td>
 
                       <td className="truncate py-4 pr-2 text-gray-600 dark:text-gray-300">

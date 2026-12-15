@@ -7,7 +7,13 @@ const statusStyles = {
   Preparing:
     "bg-orange-100 text-orange-800 dark:bg-orange-950/50 dark:text-orange-300",
 
+  "Ready for Pickup":
+    "bg-purple-100 text-purple-800 dark:bg-purple-950/50 dark:text-purple-300",
+
   Delivered:
+    "bg-green-100 text-green-800 dark:bg-green-950/50 dark:text-green-300",
+
+  Completed:
     "bg-green-100 text-green-800 dark:bg-green-950/50 dark:text-green-300",
 
   Cancelled: "bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-300",

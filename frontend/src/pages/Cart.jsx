@@ -41,7 +41,7 @@ const CartPage = () => {
 
       {items.length === 0 ? (
         <section className="mx-auto max-w-5xl px-5 sm:px-8 rounded-lg border border-dashed border-gray-300 bg-gray-50 py-14 text-center dark:border-gray-700 dark:bg-gray-800">
-          <h2 className="text-xl font-semibold text-blue-950 dark:text-white">
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
             Your cart is empty
           </h2>
 
@@ -78,7 +78,7 @@ const CartPage = () => {
                         {item.category}
                       </p>
 
-                      <h2 className="mt-1 font-semibold text-blue-950 dark:text-white">
+                      <h2 className="mt-1 font-semibold text-gray-900 dark:text-white">
                         {item.title}
                       </h2>
 
@@ -116,7 +116,7 @@ const CartPage = () => {
                         <FaMinus />
                       </button>
 
-                      <span className="text-sm font-semibold text-blue-950 dark:text-white">
+                      <span className="text-sm font-semibold text-gray-900 dark:text-white">
                         {item.quantity}
                       </span>
 
@@ -149,13 +149,13 @@ const CartPage = () => {
 
           {/* Summary */}
           <aside className="h-fit rounded-lg border border-gray-200 bg-gray-50 p-5 dark:border-gray-700 dark:bg-gray-800">
-            <h2 className="text-lg font-semibold text-blue-950 dark:text-white">
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
               Order summary
             </h2>
 
             <div className="mt-5 flex justify-between gap-3 text-sm text-gray-600 dark:text-gray-300">
               <span>Subtotal</span>
-              <span className="font-semibold text-blue-950 dark:text-white">
+              <span className="font-semibold text-gray-900 dark:text-white">
                 {formatPrice(subtotal)}
               </span>
             </div>

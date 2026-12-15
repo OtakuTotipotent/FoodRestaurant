@@ -33,19 +33,11 @@ const useAdminAnalytics = (period = "30d") => {
           setAnalytics(response.analytics);
         }
       } catch (error) {
-        if (
-          controller.signal.aborted ||
-          error.code === "ERR_CANCELED"
-        ) {
+        if (controller.signal.aborted || error.code === "ERR_CANCELED") {
           return;
         }
 
-        setError(
-          getApiErrorMessage(
-            error,
-            "Unable to load sales analytics.",
-          ),
-        );
+        setError(getApiErrorMessage(error, "Unable to load sales analytics."));
       } finally {
         if (!controller.signal.aborted) {
           setIsLoading(false);

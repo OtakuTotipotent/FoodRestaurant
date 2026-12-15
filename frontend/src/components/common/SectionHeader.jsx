@@ -7,7 +7,7 @@ const SectionHeader = ({ eyebrow, title, description, className = "" }) => {
         </p>
       )}
 
-      <h2 className="text-2xl font-bold uppercase tracking-wide text-blue-950 dark:text-white sm:text-3xl">
+      <h2 className="text-2xl font-bold uppercase tracking-wide text-green-600 dark:text-green-500 sm:text-3xl">
         {title}
       </h2>
 

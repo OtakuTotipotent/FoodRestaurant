@@ -49,3 +49,29 @@ html {
 .dark ::-webkit-scrollbar-thumb:hover {
   background: #16a34a;
 }
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #ffffff;
+  color: #1f2937;
+  font-family: var(--font-sans);
+}
+
+.dark body {
+  background: #000000;
+  color: #f3f4f6;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}

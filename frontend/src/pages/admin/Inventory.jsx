@@ -178,7 +178,7 @@ const Inventory = () => {
   return (
     <div className="grid min-w-0 gap-6">
       <div>
-        <p className="text-sm font-semibold text-blue-950 dark:text-white">
+        <p className="text-sm font-semibold text-gray-900 dark:text-white">
           Stock control
         </p>
 
@@ -218,7 +218,7 @@ const Inventory = () => {
           <FaBoxesStacked className="text-xl text-green-600" />
 
           <div>
-            <h2 className="font-semibold text-blue-950 dark:text-white">
+            <h2 className="font-semibold text-gray-900 dark:text-white">
               Adjust stock
             </h2>
 
@@ -242,7 +242,7 @@ const Inventory = () => {
               value={selectedProduct}
               onChange={(event) => setSelectedProduct(event.target.value)}
               required
-              className="w-full rounded-md border border-gray-200 bg-gray-100 px-3 py-3 text-sm text-blue-950 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              className="w-full rounded-md border border-gray-200 bg-gray-100 px-3 py-3 text-sm text-gray-900 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
             >
               <option value="">Select product</option>
 
@@ -270,7 +270,7 @@ const Inventory = () => {
               onChange={(event) => setQuantityChange(event.target.value)}
               placeholder="e.g. 20 or -5"
               required
-              className="w-full rounded-md border border-gray-200 bg-gray-100 px-3 py-3 text-sm text-blue-950 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              className="w-full rounded-md border border-gray-200 bg-gray-100 px-3 py-3 text-sm text-gray-900 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
             />
           </div>
         </div>
@@ -290,7 +290,7 @@ const Inventory = () => {
             maxLength={300}
             placeholder="e.g. New stock received from supplier"
             required
-            className="w-full rounded-md border border-gray-200 bg-gray-100 px-3 py-3 text-sm text-blue-950 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+            className="w-full rounded-md border border-gray-200 bg-gray-100 px-3 py-3 text-sm text-gray-900 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
           />
         </div>
 
@@ -308,7 +308,7 @@ const Inventory = () => {
       {/* Movement history */}
       <section className="grid min-w-0 gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-semibold text-blue-950 dark:text-white">
+          <h2 className="font-semibold text-gray-900 dark:text-white">
             Inventory movement history
           </h2>
 
@@ -319,7 +319,7 @@ const Inventory = () => {
               setPage(1);
             }}
             aria-label="Filter inventory movements"
-            className="rounded-md border border-gray-200 bg-gray-100 px-3 py-2 text-sm text-blue-950 outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+            className="rounded-md border border-gray-200 bg-gray-100 px-3 py-2 text-sm text-gray-900 outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
           >
             <option value="">All movements</option>
 
@@ -341,7 +341,7 @@ const Inventory = () => {
                 className="grid min-w-0 gap-3 rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900 sm:flex sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
-                  <p className="truncate font-semibold text-blue-950 dark:text-white">
+                  <p className="truncate font-semibold text-gray-900 dark:text-white">
                     {movement.productTitle} — {movement.productSize}
                   </p>
 

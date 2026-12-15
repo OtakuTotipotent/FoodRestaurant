@@ -164,7 +164,7 @@ const Customers = () => {
   return (
     <div className="grid min-w-0 gap-6">
       <div>
-        <p className="text-sm font-semibold text-blue-950 dark:text-white">
+        <p className="text-sm font-semibold text-gray-900 dark:text-white">
           Accounts
         </p>
 
@@ -204,7 +204,7 @@ const Customers = () => {
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Search name, username or email..."
-          className="min-w-0 flex-1 bg-transparent py-3 text-sm text-blue-950 outline-none placeholder:text-gray-500 dark:text-white"
+          className="min-w-0 flex-1 bg-transparent py-3 text-sm text-gray-900 outline-none placeholder:text-gray-500 dark:text-white"
         />
       </label>
 
@@ -229,7 +229,7 @@ const Customers = () => {
             >
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="font-semibold text-blue-950 dark:text-white">
+                  <h2 className="font-semibold text-gray-900 dark:text-white">
                     {customer.fullname}
                   </h2>
 
@@ -309,7 +309,7 @@ const Customers = () => {
           </div>
 
           <div>
-            <h3 className="font-semibold text-blue-950 dark:text-white">
+            <h3 className="font-semibold text-gray-900 dark:text-white">
               {selectedCustomer.customer.fullname}
             </h3>
 
@@ -343,7 +343,7 @@ const Customers = () => {
                   {label}
                 </p>
 
-                <p className="mt-1 wrap-break-word font-bold text-blue-950 dark:text-white">
+                <p className="mt-1 wrap-break-word font-bold text-gray-900 dark:text-white">
                   {value}
                 </p>
               </div>
@@ -351,7 +351,7 @@ const Customers = () => {
           </div>
 
           <div>
-            <h3 className="mb-3 text-sm font-semibold text-blue-950 dark:text-white">
+            <h3 className="mb-3 text-sm font-semibold text-gray-900 dark:text-white">
               Recent orders
             </h3>
 
@@ -362,7 +362,7 @@ const Customers = () => {
                     key={order._id}
                     className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-gray-50 p-3 text-sm dark:bg-gray-800"
                   >
-                    <span className="font-medium text-blue-950 dark:text-white">
+                    <span className="font-medium text-gray-900 dark:text-white">
                       #{String(order._id).slice(-8).toUpperCase()}
                     </span>
 

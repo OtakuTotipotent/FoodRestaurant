@@ -10,11 +10,11 @@ const loadCart = () => {
 
     return Array.isArray(parsedCart)
       ? parsedCart.filter(
-        (item) =>
-          item?.productId &&
-          Number.isInteger(item.quantity) &&
-          item.quantity > 0,
-      )
+          (item) =>
+            item?.productId &&
+            Number.isInteger(item.quantity) &&
+            item.quantity > 0,
+        )
       : [];
   } catch {
     return [];
@@ -33,10 +33,7 @@ const cartSlice = createSlice({
     addToCart: (state, action) => {
       const product = action.payload;
 
-      const stock = Math.max(
-        0,
-        Math.floor(Number(product.stock) || 0),
-      );
+      const stock = Math.max(0, Math.floor(Number(product.stock) || 0));
 
       if (!product.productId || stock === 0) return;
 
@@ -72,9 +69,7 @@ const cartSlice = createSlice({
     setCartItemQuantity: (state, action) => {
       const { productId, quantity } = action.payload;
 
-      const item = state.items.find(
-        (entry) => entry.productId === productId,
-      );
+      const item = state.items.find((entry) => entry.productId === productId);
 
       if (!item) return;
 
@@ -96,11 +91,7 @@ const cartSlice = createSlice({
   },
 });
 
-export const {
-  addToCart,
-  setCartItemQuantity,
-  removeFromCart,
-  clearCart,
-} = cartSlice.actions;
+export const { addToCart, setCartItemQuantity, removeFromCart, clearCart } =
+  cartSlice.actions;
 
 export default cartSlice.reducer;

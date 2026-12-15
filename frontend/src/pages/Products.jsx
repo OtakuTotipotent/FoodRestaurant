@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
 import ProductCard from "../components/products/ProductCard";
 import CardSkeleton from "../components/common/CardSkeleton";
@@ -14,22 +15,41 @@ import {
 const PAGE_SIZE = 9;
 
 const ProductsPage = () => {
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [search, setSearch] = useState(searchParams.get("search") || "");
+  const [debouncedSearch, setDebouncedSearch] = useState(
+    searchParams.get("search") || "",
+  );
 
-  const [selectedCategory, setSelectedCategory] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState(
+    searchParams.get("category") || "",
+  );
   const [sortBy, setSortBy] = useState("title_asc");
   const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    setSearch(searchParams.get("search") || "");
+    setSelectedCategory(searchParams.get("category") || "");
+  }, [searchParams]);
 
   // Debounce search input to avoid an API request per keystroke
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setDebouncedSearch(search.trim());
       setPage(1);
+      setSearchParams(
+        (current) => {
+          const next = new URLSearchParams(current);
+          if (search.trim()) next.set("search", search.trim());
+          else next.delete("search");
+          return next;
+        },
+        { replace: true },
+      );
     }, 350);
 
     return () => window.clearTimeout(timer);
-  }, [search]);
+  }, [search, setSearchParams]);
 
   const { products, categories, pagination, isLoading, error, refetch } =
     useProducts({
@@ -57,7 +77,7 @@ const ProductsPage = () => {
       {error && <ErrorMessage error={error} refetch={refetch} />}
 
       <section className="my-8 px-5 text-center">
-        <p className="text-sm font-semibold tracking-wide text-blue-950 dark:text-white sm:text-base">
+        <p className="text-sm font-semibold tracking-wide text-gray-900 dark:text-white sm:text-base">
           FoodRest Menu
         </p>
 
@@ -79,7 +99,7 @@ const ProductsPage = () => {
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Search dishes and categories..."
           aria-label="Search products"
-          className="min-w-0 rounded-md bg-gray-100 px-4 py-3 text-sm text-blue-950 outline-none placeholder:text-gray-500 focus:ring-2 focus:ring-green-600/30 dark:bg-gray-800 dark:text-white"
+          className="min-w-0 rounded-md bg-gray-100 px-4 py-3 text-sm text-gray-900 outline-none placeholder:text-gray-500 focus:ring-2 focus:ring-green-600/30 dark:bg-gray-800 dark:text-white"
         />
 
         <select
@@ -89,7 +109,7 @@ const ProductsPage = () => {
             setPage(1);
           }}
           aria-label="Sort products"
-          className="rounded-md bg-gray-100 px-4 py-3 text-sm text-blue-950 outline-none focus:ring-2 focus:ring-green-600/40 dark:bg-gray-800 dark:text-white"
+          className="rounded-md bg-gray-100 px-4 py-3 text-sm text-gray-900 outline-none focus:ring-2 focus:ring-green-600/40 dark:bg-gray-800 dark:text-white"
         >
           <option value="title_asc">Name: A–Z</option>
           <option value="price_asc">Price: Low to high</option>
@@ -105,6 +125,14 @@ const ProductsPage = () => {
           onClick={() => {
             setSelectedCategory("");
             setPage(1);
+            setSearchParams(
+              (current) => {
+                const next = new URLSearchParams(current);
+                next.delete("category");
+                return next;
+              },
+              { replace: true },
+            );
           }}
           className={`shrink-0 cursor-pointer rounded-full px-4 py-2 text-sm font-semibold ${
             selectedCategory === ""
@@ -122,6 +150,14 @@ const ProductsPage = () => {
             onClick={() => {
               setSelectedCategory(category.name);
               setPage(1);
+              setSearchParams(
+                (current) => {
+                  const next = new URLSearchParams(current);
+                  next.set("category", category.name);
+                  return next;
+                },
+                { replace: true },
+              );
             }}
             className={`shrink-0 cursor-pointer rounded-full px-4 py-2 text-sm font-semibold ${
               normalizeProductTitle(selectedCategory) === category.key
@@ -151,7 +187,7 @@ const ProductsPage = () => {
           ))
         ) : (
           <div className="col-span-full rounded-lg border border-dashed border-gray-300 bg-gray-50 px-6 py-12 text-center dark:border-gray-700 dark:bg-gray-800">
-            <h2 className="text-lg font-semibold text-blue-950 dark:text-white">
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
               No matching products
             </h2>
 

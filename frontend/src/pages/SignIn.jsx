@@ -7,6 +7,7 @@ import signinSchema from "../schemas/signin";
 import { signin } from "../api/auth";
 import { setUser } from "../store/userSlice";
 import { getApiErrorMessage } from "../utils/apiError";
+import PrimaryButton from "../components/common/PrimaryButton";
 
 // SignIn Component
 const SignIn = () => {
@@ -65,10 +66,18 @@ const SignIn = () => {
   });
 
   return (
-    <div className="max-w-sm mx-auto my-10 md:my-20 bg-gray-200 dark:bg-gray-700 rounded-xl px-2 md:px-6 py-2 md:py-4">
-      <h2 className="my-2 text-green-600 font-semibold text-3xl">
-        Signin Your Account
+    <div className="mx-auto my-10 max-w-sm rounded-2xl border border-gray-200 bg-white px-5 py-6 shadow-sm dark:border-white/10 dark:bg-gray-950 md:my-20 md:px-7">
+      <h2 className="my-2 text-3xl font-bold text-green-600">
+        Sign in to FoodRest
       </h2>
+      {location.state?.message && (
+        <p
+          role="status"
+          className="mt-3 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700 dark:border-green-900 dark:bg-green-950/30 dark:text-green-300"
+        >
+          {location.state.message}
+        </p>
+      )}
 
       <form onSubmit={handleSubmit} className="grid gap-6 mt-6">
         {/* Username */}
@@ -96,33 +105,34 @@ const SignIn = () => {
         />
 
         {/* Signin Button */}
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="py-2 text-white bg-green-600 rounded-md hover:opacity-90 font-semibold text-lg cursor-pointer disabled:cursor-not-allowed"
-        >
+        <PrimaryButton type="submit" block loading={isSubmitting}>
           Sign in
-        </button>
+        </PrimaryButton>
 
         {/* Signup Reference */}
         <span className="flex gap-2">
           Don't have an account?
           <button
+            type="button"
             onClick={() =>
               navigate("/signup", {
                 state: location.state,
               })
             }
-            className="text-green-600 hover:underline font-medium cursor-pointer"
+            className="font-medium text-green-600 hover:underline"
           >
             Signup
           </button>
         </span>
 
         {/* External Errors */}
-        {}
         {error != "" ? (
-          <p className="bg-red-400/70 p-2 rounded-md text-sm">{error}</p>
+          <p
+            role="alert"
+            className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300"
+          >
+            {error}
+          </p>
         ) : (
           ""
         )}

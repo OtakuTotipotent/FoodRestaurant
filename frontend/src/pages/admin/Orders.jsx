@@ -13,15 +13,19 @@ const STATUSES = [
   "Pending",
   "Confirmed",
   "Preparing",
+  "Ready for Pickup",
   "Delivered",
+  "Completed",
   "Cancelled",
 ];
 
 const NEXT_STATUSES = {
   Pending: ["Confirmed", "Cancelled"],
   Confirmed: ["Preparing", "Cancelled"],
-  Preparing: ["Delivered"],
+  Preparing: ["Ready for Pickup", "Delivered"],
+  "Ready for Pickup": ["Completed"],
   Delivered: [],
+  Completed: [],
   Cancelled: [],
 };
 
@@ -115,7 +119,7 @@ const Orders = () => {
     if (
       nextStatus === "Cancelled" &&
       !window.confirm(
-        `Cancel order #${String(order._id).slice(-8)}? Reserved stock will be restored.`,
+        `Cancel order ${order.orderNumber || `#${String(order._id).slice(-8)}`}? Reserved stock will be restored.`,
       )
     ) {
       return;
@@ -151,7 +155,7 @@ const Orders = () => {
     <div className="grid min-w-0 gap-6">
       {/* Heading */}
       <div>
-        <p className="text-sm font-semibold text-blue-950 dark:text-white">
+        <p className="text-sm font-semibold text-gray-900 dark:text-white">
           Operations
         </p>
 
@@ -217,7 +221,7 @@ const Orders = () => {
               setStatusFilter(event.target.value);
               setPage(1);
             }}
-            className="min-w-0 rounded-md border border-gray-200 bg-gray-100 px-3 py-2.5 text-sm text-blue-950 outline-none focus:ring-2 focus:ring-green-600/30 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+            className="min-w-0 rounded-md border border-gray-200 bg-gray-100 px-3 py-2.5 text-sm text-gray-900 outline-none focus:ring-2 focus:ring-green-600/30 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
           >
             <option value="all">All orders</option>
 
@@ -249,7 +253,29 @@ const Orders = () => {
       ) : orders.length > 0 ? (
         <div className="grid min-w-0 gap-4">
           {orders.map((order) => {
-            const nextStatuses = NEXT_STATUSES[order.status] || [];
+            const paymentPending =
+              order.payment?.method === "online" &&
+              order.payment?.status !== "paid";
+            const checkoutActive = Boolean(
+              order.payment?.expiresAt &&
+              new Date(order.payment.expiresAt) > new Date(),
+            );
+            const nextStatuses = paymentPending
+              ? checkoutActive
+                ? []
+                : order.status === "Pending"
+                  ? ["Cancelled"]
+                  : []
+              : (NEXT_STATUSES[order.status] || []).filter((status) => {
+                  if (order.status === "Preparing")
+                    return (
+                      status ===
+                        (order.fulfillmentType === "pickup"
+                          ? "Ready for Pickup"
+                          : "Delivered") || status === "Cancelled"
+                    );
+                  return true;
+                });
 
             const selectedStatus = selectedStatuses[order._id] || "";
 
@@ -262,7 +288,9 @@ const Orders = () => {
                 <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-4 dark:border-gray-800">
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-green-600">
-                      Order #{String(order._id).slice(-8).toUpperCase()}
+                      Order{" "}
+                      {order.orderNumber ||
+                        `#${String(order._id).slice(-8).toUpperCase()}`}
                     </p>
 
                     <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
@@ -280,7 +308,7 @@ const Orders = () => {
                       Customer
                     </p>
 
-                    <p className="mt-2 wrap-break-word text-sm font-semibold text-blue-950 dark:text-white">
+                    <p className="mt-2 wrap-break-word text-sm font-semibold text-gray-900 dark:text-white">
                       {order.delivery?.customerName ||
                         order.user?.fullname ||
                         "Customer"}
@@ -293,12 +321,45 @@ const Orders = () => {
 
                   <div className="min-w-0">
                     <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                      Delivery address
+                      {order.fulfillmentType === "pickup"
+                        ? "Pickup order"
+                        : "Delivery address"}
                     </p>
 
                     <p className="mt-2 wrap-break-word text-sm text-gray-600 dark:text-gray-300">
-                      {order.delivery?.address}
+                      {order.fulfillmentType === "pickup"
+                        ? "Customer will collect this order."
+                        : order.delivery?.address || "Address not provided"}
                     </p>
+                    <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                      {order.fulfillmentType === "pickup"
+                        ? "Takeaway / pickup"
+                        : "Home delivery"}{" "}
+                      ·{" "}
+                      {order.payment?.method === "online"
+                        ? "Online payment"
+                        : order.fulfillmentType === "pickup"
+                          ? "Cash on pickup"
+                          : "Cash on delivery"}{" "}
+                      · Payment {order.payment?.status || "pending"}
+                    </p>
+                    {order.scheduledFor && (
+                      <p className="mt-1 text-xs font-medium text-green-700 dark:text-green-400">
+                        Scheduled: {formatDate(order.scheduledFor)}
+                      </p>
+                    )}
+                    {paymentPending && checkoutActive && (
+                      <p className="mt-1 text-xs font-medium text-amber-700 dark:text-amber-400">
+                        Awaiting payment. Checkout expires:{" "}
+                        {formatDate(order.payment.expiresAt)}
+                      </p>
+                    )}
+                    {order.payment?.refundStatus === "pending" && (
+                      <p className="mt-2 text-xs font-semibold text-amber-700 dark:text-amber-400">
+                        Refund required: process this payment through the
+                        Safepay dashboard.
+                      </p>
+                    )}
 
                     {order.delivery?.message && (
                       <p className="mt-1 wrap-break-word text-xs text-gray-500 dark:text-gray-400">
@@ -320,7 +381,7 @@ const Orders = () => {
                       className="flex min-w-0 items-start justify-between gap-3 text-sm"
                     >
                       <div className="min-w-0">
-                        <p className="wrap-break-word font-medium text-blue-950 dark:text-white">
+                        <p className="wrap-break-word font-medium text-gray-900 dark:text-white">
                           {item.title}
                         </p>
 
@@ -359,7 +420,7 @@ const Orders = () => {
                             [order._id]: event.target.value,
                           }))
                         }
-                        className="min-w-0 flex-1 rounded-md border border-gray-200 bg-gray-100 px-3 py-2 text-sm text-blue-950 outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white sm:flex-none"
+                        className="min-w-0 flex-1 rounded-md border border-gray-200 bg-gray-100 px-3 py-2 text-sm text-gray-900 outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white sm:flex-none"
                       >
                         <option value="">Choose action</option>
 
@@ -374,14 +435,16 @@ const Orders = () => {
                         type="button"
                         disabled={!selectedStatus || updatingId === order._id}
                         onClick={() => handleStatusUpdate(order)}
-                        className="rounded-md bg-green-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="rounded-md bg-green-600 px-4 py-2 text-sm font-semibold text-white transition hover:scale-[1.02] hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
                       >
                         {updatingId === order._id ? "Updating..." : "Update"}
                       </button>
                     </div>
                   ) : (
                     <p className="text-xs text-gray-500 dark:text-gray-400">
-                      No further status actions
+                      {paymentPending && checkoutActive
+                        ? "Waiting for online payment"
+                        : "No further status actions"}
                     </p>
                   )}
                 </div>
@@ -391,7 +454,7 @@ const Orders = () => {
         </div>
       ) : (
         <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50 px-6 py-14 text-center dark:border-gray-700 dark:bg-gray-800">
-          <h2 className="font-semibold text-blue-950 dark:text-white">
+          <h2 className="font-semibold text-gray-900 dark:text-white">
             No orders found
           </h2>
 

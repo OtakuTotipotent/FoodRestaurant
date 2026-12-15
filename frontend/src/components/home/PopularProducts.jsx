@@ -13,7 +13,7 @@ const PopularProducts = ({
   return (
     <section
       id="dishes"
-      className="scroll-mt-20 bg-gray-100 py-14 dark:bg-gray-800 sm:py-16"
+      className="scroll-mt-20 bg-white py-14 dark:bg-black sm:py-16"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
         <SectionHeader eyebrow="FoodRest Favorites" title="Popular dishes" />

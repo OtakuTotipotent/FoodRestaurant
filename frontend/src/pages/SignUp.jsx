@@ -8,6 +8,7 @@ import { setUser } from "../store/userSlice";
 import signupSchema from "../schemas/signup";
 import { getApiErrorMessage } from "../utils/apiError";
 import TextInput from "../components/common/TextInput";
+import PrimaryButton from "../components/common/PrimaryButton";
 
 // Sign Up Component
 const SignUp = () => {
@@ -74,9 +75,9 @@ const SignUp = () => {
   });
 
   return (
-    <div className="max-w-sm mx-auto my-10 md:my-20 bg-gray-200 dark:bg-gray-700 rounded-xl px-2 md:px-6 py-2 md:py-4">
-      <h2 className="my-2 text-green-600 font-semibold text-3xl">
-        Create Your Account
+    <div className="mx-auto my-10 max-w-sm rounded-2xl border border-gray-200 bg-white px-5 py-6 shadow-sm dark:border-white/10 dark:bg-gray-950 md:my-20 md:px-7">
+      <h2 className="my-2 text-3xl font-bold text-green-600">
+        Create your account
       </h2>
 
       <form onSubmit={handleSubmit} className="grid gap-6 mt-6">
@@ -143,24 +144,21 @@ const SignUp = () => {
         />
 
         {/* Signup Button */}
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="py-2 text-white bg-green-600 rounded-md hover:opacity-90 font-semibold text-lg cursor-pointer"
-        >
-          Sign up
-        </button>
+        <PrimaryButton type="submit" block loading={isSubmitting}>
+          Create account
+        </PrimaryButton>
 
         {/* Signup Reference */}
         <span className="flex gap-2">
           Already have an account?
           <button
+            type="button"
             onClick={() =>
               navigate("/signin", {
                 state: location.state,
               })
             }
-            className="text-green-600 hover:underline font-medium cursor-pointer"
+            className="font-medium text-green-600 hover:underline"
           >
             Signin
           </button>
@@ -168,7 +166,12 @@ const SignUp = () => {
 
         {/* External Errors */}
         {error != "" ? (
-          <p className="bg-red-400/70 p-2 rounded-md text-sm">{error}</p>
+          <p
+            role="alert"
+            className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300"
+          >
+            {error}
+          </p>
         ) : (
           ""
         )}

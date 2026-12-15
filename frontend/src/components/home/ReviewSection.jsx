@@ -13,7 +13,7 @@ const ReviewSection = () => {
 
         <div className="mx-auto flex max-w-3xl flex-col items-center rounded-xl border border-gray-200 bg-gray-50 px-6 py-10 text-center shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:px-12">
           <FaQuoteLeft className="text-3xl text-green-600" aria-hidden="true" />
-          <p className="mt-4 text-lg font-semibold text-blue-950 dark:text-white">
+          <p className="mt-4 text-lg font-semibold text-gray-900 dark:text-white">
             Your experience matters to us.
           </p>
           <p className="mt-2 max-w-xl text-sm leading-6 text-gray-600 dark:text-gray-300">

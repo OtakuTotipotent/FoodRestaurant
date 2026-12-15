@@ -1,74 +1,57 @@
-# FoodRest
+# FoodRest Frontend
 
-`FoodRest Frontend and Client-Side Source Code`
+React storefront and admin interface built with Vite and Tailwind CSS 4.
 
-## Tech Stack
+## Stack
 
-- React 19
-- Vite
-- Tailwind CSS v4
+- React 19 and Vite
 - React Router
-- Redux Toolkit
-- React Redux
+- Redux Toolkit and React Redux
+- Tailwind CSS 4
 - Axios
-- Formik
-- Yup
 - React Icons
 
-## Project Structure
-
-```tree
-src/
-├── api/              # Axios instance and API modules
-├── components/       # Reusable UI components
-│   ├── auth/
-│   ├── common/
-│   ├── home/
-│   ├── layout/
-│   └── products/
-├── hooks/            # Reusable React hooks
-├── pages/            # Route-level pages
-├── schemas/          # Form validation schemas
-├── store/            # Redux state management
-└── utils/            # Reusable utilities
-```
-
-## Prerequisites
-
-- Node.js
-- npm
-- FoodRest backend running locally or accessible through its API URL
-
-## Setup
-
-- Install dependencies from the frontend directory:
+## Install and run
 
 ```bash
 npm install
 ```
 
-- Create a `.env` file using `.env.example` as a reference, then set the values required for your environment.
-
-- Start the development server:
+Create `.env` from `.env.example`, then start the development server:
 
 ```bash
 npm run dev
 ```
 
-## TODOs
+PowerShell environment-file setup:
 
-- Sync theme to system
+```powershell
+Copy-Item .env.example .env
+```
 
-## Color Palette
+Set `VITE_INTERNAL_API_URL` to the backend API origin. The default is `http://localhost:5000`.
 
-- **Body**: bg-white, dark:bg-gray-900
-- **Heading**: text-blue-950, dark:text-white, dark:text-green-600
-- **Text**: text-gray-600, dark:text-gray-200
-- **elements**: bg-gray-200, dark:bg-gray-700
-- **Error**: bg-red-400, dark:bg-red-500/50, text-white, dark:text-gray-200, text-red-400/500
-- **Borders**: border-gray-200, dark:border-gray-700/40,
-- **Shadow**: shadow-md, shadow-gray-100, dark:shadow-gray-950/30
+## Source structure
 
-## Credits
+```text
+src/
+├── api/          # API clients grouped by domain
+├── components/   # Shared UI, layout, product, order and home components
+├── context/      # Theme and public restaurant settings
+├── hooks/        # Reusable data hooks
+├── pages/        # Storefront and admin pages
+├── schemas/      # Client-side validation schemas
+├── store/        # Redux state
+└── utils/        # Shared formatting and data helpers
+```
 
-[Afnan Muhammad](https://github.com/OtakuTotipotent) has designed, built, and maintained this project since November 2026.
+## Design system
+
+- **Light theme:** white surfaces, green-600 primary actions and headings, neutral gray text.
+- **Dark theme:** black surfaces, white/gray text and blurred glass navigation surfaces.
+- **Primary actions:** green background, white text and a subtle scale hover.
+- **Secondary actions:** white/transparent surface with green border and text, opacity hover.
+- **Cards:** no translate hover; use a subtle green border on hover.
+- **Loading:** shared spinner, button loading state and reusable card skeletons.
+
+Restaurant contact information and ordering options are loaded from the backend. Administrators can change those settings without editing frontend source files.

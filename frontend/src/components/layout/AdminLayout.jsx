@@ -11,7 +11,7 @@ const AdminLayout = () => {
   const { fullname, username } = useSelector((state) => state.user);
 
   return (
-    <div className="min-h-screen w-full min-w-0 overflow-x-clip bg-gray-50 dark:bg-gray-950">
+    <div className="min-h-screen w-full min-w-0 overflow-x-clip bg-white dark:bg-black">
       <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
 
       <div className="min-h-screen min-w-0 w-full lg:pl-64">

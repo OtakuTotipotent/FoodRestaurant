@@ -75,18 +75,12 @@ const useProducts = ({
         );
       } catch (error) {
         // Ignore cancelled requests
-        if (
-          controller.signal.aborted ||
-          error.code === "ERR_CANCELED"
-        ) {
+        if (controller.signal.aborted || error.code === "ERR_CANCELED") {
           return;
         }
 
         setError(
-          getApiErrorMessage(
-            error,
-            "Unable to load FoodRest products.",
-          ),
+          getApiErrorMessage(error, "Unable to load FoodRest products."),
         );
       } finally {
         if (!controller.signal.aborted) {
@@ -98,16 +92,7 @@ const useProducts = ({
     fetchProducts();
 
     return () => controller.abort();
-  }, [
-    page,
-    limit,
-    search,
-    category,
-    sortBy,
-    available,
-    grouped,
-    reloadKey,
-  ]);
+  }, [page, limit, search, category, sortBy, available, grouped, reloadKey]);
 
   return {
     products,

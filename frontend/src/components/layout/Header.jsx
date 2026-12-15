@@ -26,11 +26,13 @@ import { signout } from "../../api/auth";
 import { resetUser } from "../../store/userSlice";
 import { getApiErrorMessage } from "../../utils/apiError";
 import { useTheme } from "../../context/ThemeContext";
+import GlobalSearch from "../common/GlobalSearch";
 
 // Header Component
 export default function Header() {
   const [isOpen, setIsOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const navMenuRef = useRef(null);
   const menuRef = useRef();
   const dispatch = useDispatch();
@@ -79,7 +81,7 @@ export default function Header() {
   const nav_links = [
     { icon: <FaHouse />, name: "Home", path: "/" },
     { icon: <FaBucket />, name: "Products", path: "/products" },
-    { icon: <FaRoad />, name: "Order", path: "/orders" },
+    { icon: <FaRoad />, name: "Track Order", path: "/track-order" },
     { icon: <FaWebAwesome />, name: "About", path: "/about" },
   ];
 
@@ -96,11 +98,11 @@ export default function Header() {
 
   // Header Markup
   return (
-    <nav className="fixed top-0 left-0 right-0 px-4 py-3 flex items-center justify-between z-50 backdrop-blur-xl">
+    <nav className="fixed inset-x-0 top-0 z-50 flex items-center justify-between border-b border-gray-200/70 bg-white/85 px-4 py-3 backdrop-blur-xl dark:border-white/10 dark:bg-black/65">
       {/* Logo */}
       <NavLink
         to="/"
-        className="text-blue-950 text-xl font-medium flex gap-1.5 items-center dark:text-gray-200"
+        className="text-gray-900 text-xl font-semibold flex gap-1.5 items-center dark:text-white"
       >
         <FaUtensils className="text-green-600" /> FoodRest.
       </NavLink>
@@ -144,7 +146,7 @@ export default function Header() {
         {isOpen && (
           <ul
             id="mobile-navigation"
-            className="md:hidden grid gap-1 p-2 absolute top-12 bg-green-600 dark:bg-gray-700 border border-gray-700/40 dark:border-green-600/40 rounded-lg w-64 -translate-x-1/2"
+            className="absolute top-12 grid w-64 -translate-x-1/2 gap-1 rounded-xl border border-gray-200/70 bg-white/90 p-2 shadow-xl backdrop-blur-2xl dark:border-white/10 dark:bg-black/80 md:hidden"
           >
             {nav_links.map((link) => (
               <li key={link.path}>
@@ -153,10 +155,8 @@ export default function Header() {
                   end={link.path === "/"}
                   onClick={() => setIsOpen(false)}
                   className={({ isActive }) =>
-                    `flex items-center gap-4 rounded px-5 py-2 transition text-gray-200 ${
-                      isActive
-                        ? "bg-blue-950 text-white dark:bg-green-600"
-                        : "hover:bg-blue-950 hover:text-white dark:hover:bg-green-600"
+                    `flex items-center gap-4 rounded px-5 py-2 text-gray-700 transition hover:bg-green-600 hover:text-white dark:text-gray-200 ${
+                      isActive ? "bg-green-600 text-white" : ""
                     }`
                   }
                 >
@@ -173,8 +173,8 @@ export default function Header() {
       <div className="flex gap-1 md:gap-2 items-center">
         {/* Global Search */}
         <button
-          onClick={() => prompt("Search anything within FoodRest.")}
-          className="h-10 w-10 rounded-full bg-gray-200 dark:bg-gray-700 text-green-600 hidden md:flex items-center justify-center hover:bg-green-600 hover:text-white hover:rotate-12 transition-transform cursor-pointer"
+          onClick={() => setIsSearchOpen(true)}
+          className="h-10 w-10 rounded-full bg-gray-200 dark:bg-gray-700 text-green-600 hidden md:flex items-center justify-center hover:bg-green-600 hover:text-white transition-colors cursor-pointer"
         >
           <FaMagnifyingGlass />
         </button>
@@ -182,7 +182,7 @@ export default function Header() {
         {/* Theme Toggle */}
         <button
           onClick={toggleTheme}
-          className="h-10 w-10 rounded-full bg-gray-200 dark:bg-gray-700 text-green-600 hidden md:flex items-center justify-center hover:bg-green-600 hover:text-white hover:rotate-12 transition cursor-pointer"
+          className="h-10 w-10 rounded-full bg-gray-200 dark:bg-gray-700 text-green-600 hidden md:flex items-center justify-center hover:bg-green-600 hover:text-white transition cursor-pointer"
         >
           {isDarkMode ? <FaSun /> : <FaMoon />}
         </button>
@@ -192,10 +192,10 @@ export default function Header() {
           to="/cart"
           aria-label={`Shopping cart with ${cartItemCount} items`}
           className={({ isActive }) =>
-            `relative hidden h-10 w-10 items-center justify-center rounded-full transition-transform md:flex ${
+            `relative hidden h-10 w-10 items-center justify-center rounded-full transition-colors md:flex ${
               isActive
-                ? "rotate-12 bg-green-600 text-white"
-                : "bg-gray-200 text-green-600 hover:rotate-12 hover:bg-green-600 hover:text-white dark:bg-gray-700"
+                ? "bg-green-600 text-white"
+                : "bg-gray-200 text-green-600 hover:bg-green-600 hover:text-white dark:bg-gray-700"
             }`
           }
         >
@@ -209,36 +209,34 @@ export default function Header() {
         </NavLink>
 
         {/* Favorites */}
-        {isAuthenticated && (
-          <NavLink
-            to="/favorites"
-            className={({ isActive }) =>
-              `h-10 w-10 rounded-full hidden md:flex items-center justify-center transition-transform ${
-                isActive
-                  ? "bg-green-600 text-white rotate-12"
-                  : "bg-gray-200 dark:bg-gray-700 text-green-600 hover:bg-green-600 hover:text-white hover:rotate-12"
-              }`
-            }
-          >
-            <FaHeart />
-          </NavLink>
-        )}
+        <NavLink
+          to="/favorites"
+          className={({ isActive }) =>
+            `h-10 w-10 rounded-full hidden md:flex items-center justify-center transition-colors ${
+              isActive
+                ? "bg-green-600 text-white"
+                : "bg-gray-200 dark:bg-gray-700 text-green-600 hover:bg-green-600 hover:text-white"
+            }`
+          }
+        >
+          <FaHeart />
+        </NavLink>
 
         {/* User Menu */}
         <div ref={menuRef} className="relative">
           <button
             onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-            className={`h-10 w-10 rounded-full bg-gray-200 dark:bg-gray-700 text-green-600 flex items-center justify-center hover:bg-green-600 hover:text-white hover:rotate-12 transition-transform cursor-pointer ${isUserMenuOpen && "bg-green-600 dark:bg-green-600 text-white rotate-12"}`}
+            className={`h-10 w-10 rounded-full bg-gray-200 dark:bg-gray-700 text-green-600 flex items-center justify-center hover:bg-green-600 hover:text-white transition-colors cursor-pointer ${isUserMenuOpen && "bg-green-600 dark:bg-green-600 text-white"}`}
           >
             <FaUser />
           </button>
 
           {isUserMenuOpen && authStatus !== "checking" && (
-            <div className="absolute right-2 mt-4 w-56 rounded-lg bg-blue-950 shadow-lg border border-gray-700/40 overflow-hidden grid z-40">
+            <div className="absolute right-2 mt-4 z-40 grid w-56 overflow-hidden rounded-xl border border-gray-200/70 bg-white/90 shadow-xl backdrop-blur-2xl dark:border-white/10 dark:bg-black/80">
               {/* Global Search */}
               <button
-                onClick={() => prompt("Search anything within FoodRest.")}
-                className="px-4 py-3 text-white hover:bg-green-600 flex md:hidden items-center gap-4 cursor-pointer"
+                onClick={() => setIsSearchOpen(true)}
+                className="flex cursor-pointer items-center gap-4 px-4 py-3 text-gray-700 hover:bg-green-600 hover:text-white dark:text-gray-200 md:hidden"
               >
                 <FaMagnifyingGlass />
                 Search
@@ -247,7 +245,7 @@ export default function Header() {
               {/* Theme Toggle */}
               <button
                 onClick={toggleTheme}
-                className="px-4 py-3 text-white hover:bg-green-600 flex md:hidden items-center gap-4 cursor-pointer"
+                className="flex cursor-pointer items-center gap-4 px-4 py-3 text-gray-700 transition hover:bg-green-600 hover:text-white dark:text-gray-200 md:hidden"
               >
                 {isDarkMode ? <FaSun /> : <FaMoon />}
                 Theme
@@ -256,16 +254,26 @@ export default function Header() {
               {/* Cart */}
               <NavLink
                 to="/cart"
-                className="flex items-center gap-4 px-4 py-3 text-white hover:bg-green-600 md:hidden"
+                className="flex items-center gap-4 px-4 py-3 text-gray-700 transition hover:bg-green-600 hover:text-white dark:text-gray-200 md:hidden"
+                onClick={() => setIsUserMenuOpen(false)}
               >
                 <FaCartShopping />
                 Cart ({cartItemCount})
               </NavLink>
 
+              <NavLink
+                to="/favorites"
+                onClick={() => setIsUserMenuOpen(false)}
+                className="flex items-center gap-4 px-4 py-3 text-gray-700 transition hover:bg-green-600 hover:text-white dark:text-gray-200 md:hidden"
+              >
+                <FaHeart />
+                Favorites
+              </NavLink>
+
               {!isAuthenticated ? (
                 <>
                   <NavLink
-                    to="signin"
+                    to="/signin"
                     className="px-4 py-3 text-green-600 hover:text-white hover:bg-green-600 flex items-center gap-4"
                   >
                     <FaRightToBracket />
@@ -273,7 +281,7 @@ export default function Header() {
                   </NavLink>
 
                   <NavLink
-                    to="signup"
+                    to="/signup"
                     className="px-4 py-3 text-green-600 hover:text-white hover:bg-green-600 flex items-center gap-4"
                   >
                     <FaUserPlus />
@@ -283,16 +291,18 @@ export default function Header() {
               ) : (
                 <>
                   <NavLink
-                    to="favorites"
-                    className="px-4 py-3 text-white hover:bg-green-600 flex md:hidden items-center gap-4 cursor-pointer"
+                    to="/orders"
+                    onClick={() => setIsUserMenuOpen(false)}
+                    className="flex cursor-pointer items-center gap-4 px-4 py-3 text-gray-700 transition hover:bg-green-600 hover:text-white dark:text-gray-200"
                   >
-                    <FaHeart />
-                    Favorites
+                    <FaRoad />
+                    My Orders
                   </NavLink>
 
                   <NavLink
-                    to="account"
-                    className="px-4 py-3 text-white hover:bg-green-600 flex items-center gap-4 cursor-pointer"
+                    to="/account"
+                    onClick={() => setIsUserMenuOpen(false)}
+                    className="flex cursor-pointer items-center gap-4 px-4 py-3 text-gray-700 transition hover:bg-green-600 hover:text-white dark:text-gray-200"
                   >
                     <FaGear />
                     Account
@@ -301,7 +311,7 @@ export default function Header() {
                   {role === "admin" && (
                     <NavLink
                       to="/admin"
-                      className="px-4 py-3 text-white hover:bg-green-600 flex items-center gap-4 cursor-pointer"
+                      className="flex cursor-pointer items-center gap-4 px-4 py-3 text-gray-700 transition hover:bg-green-600 hover:text-white dark:text-gray-200"
                     >
                       <FaUserShield />
                       Administration
@@ -310,7 +320,7 @@ export default function Header() {
 
                   <button
                     onClick={handleSignout}
-                    className="px-4 py-3 text-red-500 hover:bg-gray-200 dark:hover:bg-gray-950/70 flex items-center gap-4 cursor-pointer"
+                    className="flex cursor-pointer items-center gap-4 px-4 py-3 text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-white/5"
                   >
                     <FaArrowRightFromBracket />
                     Sign Out
@@ -321,6 +331,10 @@ export default function Header() {
           )}
         </div>
       </div>
+      <GlobalSearch
+        open={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+      />
     </nav>
   );
 }

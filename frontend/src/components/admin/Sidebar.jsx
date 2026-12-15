@@ -9,6 +9,7 @@ import {
   FaReceipt,
   FaBoxesPacking,
   FaUsers,
+  FaSliders,
 } from "react-icons/fa6";
 
 const Sidebar = ({ isOpen, onClose }) => {
@@ -39,6 +40,11 @@ const Sidebar = ({ isOpen, onClose }) => {
       path: "/admin/customers",
       icon: FaUsers,
     },
+    {
+      title: "Restaurant Settings",
+      path: "/admin/settings",
+      icon: FaSliders,
+    },
   ];
 
   return (
@@ -53,7 +59,7 @@ const Sidebar = ({ isOpen, onClose }) => {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-gray-200 bg-white transition-transform duration-300 dark:border-gray-800 dark:bg-gray-900/20 backdrop-blur-lg ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-gray-200 bg-white transition-transform duration-300 dark:border-gray-800 dark:bg-black/65 backdrop-blur-2xl ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         } lg:translate-x-0`}
       >
@@ -61,7 +67,7 @@ const Sidebar = ({ isOpen, onClose }) => {
         <div className="flex h-16 items-center justify-between border-b border-gray-200 pl-5 dark:border-gray-800">
           <Link
             to="/"
-            className="flex items-center gap-2 text-xl font-semibold text-blue-950 dark:text-white"
+            className="flex items-center gap-2 text-xl font-semibold text-gray-900 dark:text-white"
           >
             <FaUtensils className="text-green-600" />
             FoodRest.
@@ -71,7 +77,7 @@ const Sidebar = ({ isOpen, onClose }) => {
             type="button"
             onClick={onClose}
             aria-label="Close sidebar"
-            className="h-8 w-8 bg-gray-200 dark:bg-gray-800 text-green-600 hover:bg-green-600 hover:text-white hover:rotate-12 text-lg rounded-full mr-4 flex items-center justify-center lg:hidden cursor-pointer"
+            className="h-8 w-8 bg-gray-200 dark:bg-gray-800 text-green-600 hover:bg-green-600 hover:text-white transition-colors text-lg rounded-full mr-4 flex items-center justify-center lg:hidden cursor-pointer"
           >
             <FaXmark />
           </button>

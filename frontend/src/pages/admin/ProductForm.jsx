@@ -22,7 +22,7 @@ const initialValues = {
 };
 
 const fieldClass =
-  "w-full rounded-md border border-gray-200 bg-gray-100 px-4 py-3 text-sm text-blue-950 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-600/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white";
+  "w-full rounded-md border border-gray-200 bg-gray-100 px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-600/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white";
 
 const ProductForm = () => {
   const { id } = useParams();
@@ -221,7 +221,7 @@ const ProductForm = () => {
         </Link>
 
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-blue-950 dark:text-white">
+          <p className="text-sm font-semibold text-gray-900 dark:text-white">
             Product management
           </p>
 

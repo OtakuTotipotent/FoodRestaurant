@@ -26,9 +26,7 @@ const AUTH_ENDPOINTS = [
 const isAuthEndpoint = (url = "") => {
   const requestPath = url.split("?")[0];
 
-  return AUTH_ENDPOINTS.some((endpoint) =>
-    requestPath.endsWith(endpoint),
-  );
+  return AUTH_ENDPOINTS.some((endpoint) => requestPath.endsWith(endpoint));
 };
 
 // Response interceptor
@@ -39,10 +37,7 @@ api.interceptors.response.use(
     const originalRequest = error.config;
 
     // Only handle HTTP 401 responses
-    if (
-      error.response?.status !== 401 ||
-      !originalRequest
-    ) {
+    if (error.response?.status !== 401 || !originalRequest) {
       return Promise.reject(error);
     }
 

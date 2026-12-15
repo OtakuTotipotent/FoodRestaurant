@@ -16,7 +16,7 @@ const AboutSection = ({ categoryCount = 0, hasMultipleSizes = false }) => {
   return (
     <section
       id="about"
-      className="scroll-mt-20 bg-white py-14 dark:bg-gray-900 sm:py-16"
+      className="scroll-mt-20 bg-white py-14 dark:bg-black sm:py-16"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
         <SectionHeader eyebrow="About Us" title="Why choose us?" />
@@ -39,7 +39,7 @@ const AboutSection = ({ categoryCount = 0, hasMultipleSizes = false }) => {
 
           {/* Text */}
           <div>
-            <h3 className="text-3xl font-bold leading-tight text-blue-950 dark:text-white sm:text-4xl">
+            <h3 className="text-3xl font-bold leading-tight text-gray-900 dark:text-white sm:text-4xl">
               Pizza, Burgers &amp; More
             </h3>
             <p className="mt-4 text-sm leading-7 text-gray-600 dark:text-gray-300 sm:text-base">
@@ -52,14 +52,14 @@ const AboutSection = ({ categoryCount = 0, hasMultipleSizes = false }) => {
             </p>
 
             <div className="mt-6 grid gap-2 sm:grid-cols-2">
-              <div className="flex items-center justify-center gap-3 rounded-md border border-gray-300 bg-gray-100 px-4 py-3 text-sm text-blue-950 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100">
+              <div className="flex items-center justify-center gap-3 rounded-md border border-gray-300 bg-gray-100 px-4 py-3 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100">
                 <FaPizzaSlice
                   className="text-lg text-green-600"
                   aria-hidden="true"
                 />
                 Pizza &amp; More
               </div>
-              <div className="flex items-center justify-center gap-3 rounded-md border border-gray-300 bg-gray-100 px-4 py-3 text-sm text-blue-950 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100">
+              <div className="flex items-center justify-center gap-3 rounded-md border border-gray-300 bg-gray-100 px-4 py-3 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100">
                 <FaListUl
                   className="text-lg text-green-600"
                   aria-hidden="true"
@@ -68,7 +68,7 @@ const AboutSection = ({ categoryCount = 0, hasMultipleSizes = false }) => {
                   ? `${categoryCount} Menu Categories`
                   : "Menu Variety"}
               </div>
-              <div className="flex items-center justify-center gap-3 rounded-md border border-gray-300 bg-gray-100 px-4 py-3 text-sm text-blue-950 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 sm:col-span-2">
+              <div className="flex items-center justify-center gap-3 rounded-md border border-gray-300 bg-gray-100 px-4 py-3 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 sm:col-span-2">
                 <FaUtensils
                   className="text-lg text-green-600"
                   aria-hidden="true"

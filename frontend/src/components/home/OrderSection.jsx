@@ -1,127 +1,114 @@
+import { useMemo, useState } from "react";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import { FaArrowRight } from "react-icons/fa6";
-
+import { addToCart } from "../../store/cartSlice";
 import SectionHeader from "../common/SectionHeader";
-import SecondaryButton from "../common/SecondaryButton";
+import { formatPrice } from "../../utils/productPricing";
+import PrimaryButton from "../common/PrimaryButton";
 
-const fieldClassName =
-  "min-w-0 rounded-md border border-transparent bg-gray-100 px-3 py-3 text-sm text-blue-950 outline-none transition placeholder:font-normal placeholder:text-gray-500 focus:ring-2 focus:ring-green-600/40 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-500";
+const OrderSection = ({ products = [] }) => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const available = useMemo(
+    () =>
+      products.filter(
+        (product) => product.isAvailable !== false && product.quantity > 0,
+      ),
+    [products],
+  );
+  const [productId, setProductId] = useState(available[0]?._id || "");
+  const [quantity, setQuantity] = useState(1);
+  const selected =
+    available.find((item) => item._id === productId) || available[0];
 
-const OrderSection = () => {
+  const handleContinue = (event) => {
+    event.preventDefault();
+    if (!selected) return;
+    dispatch(
+      addToCart({
+        productId: selected._id,
+        title: selected.title,
+        category: selected.category,
+        size: selected.size,
+        price: selected.price,
+        image: selected.image,
+        stock: selected.quantity,
+        quantity,
+      }),
+    );
+    navigate("/checkout");
+  };
+
   return (
     <section
       id="order"
-      className="scroll-mt-20 bg-gray-100 py-14 dark:bg-gray-800 sm:py-16"
+      className="bg-green-50/70 px-5 py-12 dark:bg-white/3 sm:px-8 lg:px-12"
     >
-      <div className="mx-auto max-w-5xl px-5 sm:px-8">
-        <SectionHeader eyebrow="Order Now" title="Place your order" />
-
-        {/* Form */}
+      <div className="mx-auto max-w-4xl">
+        <SectionHeader
+          eyebrow="Quick order"
+          title="Start your order"
+          description="Choose a dish and continue to guest checkout. No account is required."
+        />
         <form
-          onSubmit={(event) => event.preventDefault()}
-          className="grid gap-4 rounded-lg bg-white p-5 shadow dark:bg-gray-900 sm:grid-cols-2 sm:p-7"
+          onSubmit={handleContinue}
+          className="grid gap-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-black sm:grid-cols-[1fr_130px_auto] sm:items-end sm:p-6"
         >
-          <label className="grid gap-2 text-sm text-gray-600 dark:text-gray-300">
-            Your Name
-            <input
-              type="text"
-              name="customerName"
-              placeholder="Enter your name"
-              className={fieldClassName}
-            />
+          <label className="grid gap-2 text-sm font-semibold text-gray-700 dark:text-gray-200">
+            Choose a dish or size
+            <select
+              required
+              value={selected?._id || ""}
+              onChange={(event) => {
+                setProductId(event.target.value);
+                setQuantity(1);
+              }}
+              className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none focus:border-green-600 dark:border-white/10 dark:bg-gray-900 dark:text-white"
+            >
+              <option value="" disabled>
+                Select a dish
+              </option>
+              {available.map((item) => (
+                <option key={item._id} value={item._id}>
+                  {item.title} · {item.size} · {formatPrice(item.price)}
+                </option>
+              ))}
+            </select>
           </label>
-
-          <label className="grid gap-2 text-sm text-gray-600 dark:text-gray-300">
-            Your Number
-            <input
-              type="tel"
-              name="phone"
-              placeholder="Enter your mobile number"
-              className={fieldClassName}
-            />
-          </label>
-
-          <label className="grid gap-2 text-sm text-gray-600 dark:text-gray-300">
-            Your Order
-            <input
-              type="text"
-              name="order"
-              placeholder="e.g. Chicken Tikka Pizza"
-              className={fieldClassName}
-            />
-          </label>
-
-          <label className="grid gap-2 text-sm text-gray-600 dark:text-gray-300">
-            Additional Item (Optional)
-            <input
-              type="text"
-              name="additionalItems"
-              placeholder="e.g. Fries or a drink"
-              className={fieldClassName}
-            />
-          </label>
-
-          <label className="grid gap-2 text-sm text-gray-600 dark:text-gray-300">
-            How Much?
+          <label className="grid gap-2 text-sm font-semibold text-gray-700 dark:text-gray-200">
+            Quantity
             <input
               type="number"
-              name="quantity"
               min="1"
-              placeholder="How many orders?"
-              className={fieldClassName}
+              max={selected?.quantity || 1}
+              value={quantity}
+              onChange={(event) =>
+                setQuantity(
+                  Math.max(
+                    1,
+                    Math.min(
+                      Number(event.target.value) || 1,
+                      selected?.quantity || 1,
+                    ),
+                  ),
+                )
+              }
+              className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none focus:border-green-600 dark:border-white/10 dark:bg-gray-900 dark:text-white"
             />
           </label>
-
-          <label className="grid gap-2 text-sm text-gray-600 dark:text-gray-300">
-            Date &amp; Time
-            <input
-              type="datetime-local"
-              name="deliveryDate"
-              className={fieldClassName}
-            />
-          </label>
-
-          <label className="grid gap-2 text-sm text-gray-600 dark:text-gray-300">
-            Your Address
-            <textarea
-              name="address"
-              rows={4}
-              placeholder="Enter your address"
-              className={`${fieldClassName} min-h-32 max-h-56 resize-y overflow-y-auto`}
-            />
-          </label>
-
-          <label className="grid gap-2 text-sm text-gray-600 dark:text-gray-300">
-            Your Message
-            <textarea
-              name="message"
-              rows={4}
-              placeholder="Enter your message"
-              className={`${fieldClassName} min-h-32 max-h-56 resize-y overflow-y-auto`}
-            />
-          </label>
-
-          {/* Buttons */}
-          <div className="sm:col-span-2">
-            <div className="flex flex-wrap items-center gap-4">
-              <button
-                type="button"
-                disabled
-                title="Online ordering will be enabled when the order API is implemented."
-                className="cursor-not-allowed rounded-md bg-green-600 px-6 py-3 text-sm font-semibold text-white opacity-60"
-              >
-                Submit order
-              </button>
-              <SecondaryButton
-                to="/products"
-                text="Browse menu"
-                icon={<FaArrowRight />}
-              />
-            </div>
-            <p className="mt-3 text-xs leading-5 text-gray-500 dark:text-gray-400">
-              Online ordering is not connected yet. This form is a design
-              preview; information entered here is not submitted or stored.
+          <PrimaryButton
+            type="submit"
+            disabled={!selected}
+            icon={<FaArrowRight />}
+          >
+            Continue
+          </PrimaryButton>
+          {!selected && (
+            <p className="text-sm text-gray-500 sm:col-span-3">
+              The menu is currently empty. Please check back soon.
             </p>
-          </div>
+          )}
         </form>
       </div>
     </section>

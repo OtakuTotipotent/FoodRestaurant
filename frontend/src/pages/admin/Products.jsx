@@ -121,7 +121,7 @@ const Products = () => {
       {/* Heading */}
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-blue-950 dark:text-white">
+          <p className="text-sm font-semibold text-gray-900 dark:text-white">
             Inventory
           </p>
 
@@ -180,7 +180,7 @@ const Products = () => {
             setPage(1);
           }}
           placeholder="Search title, category or size..."
-          className="min-w-0 flex-1 bg-transparent py-3 text-sm text-blue-950 outline-none placeholder:text-gray-500 dark:text-white"
+          className="min-w-0 flex-1 bg-transparent py-3 text-sm text-gray-900 outline-none placeholder:text-gray-500 dark:text-white"
         />
       </label>
 
@@ -215,7 +215,7 @@ const Products = () => {
               <div className="min-w-0">
                 <div className="flex min-w-0 items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <h2 className="truncate font-semibold text-blue-950 dark:text-white">
+                    <h2 className="truncate font-semibold text-gray-900 dark:text-white">
                       {product.title}
                     </h2>
 
@@ -312,7 +312,7 @@ const Products = () => {
                         className="h-12 w-12 shrink-0 rounded-md"
                       />
 
-                      <span className="max-w-44 truncate font-semibold text-blue-950 dark:text-white">
+                      <span className="max-w-44 truncate font-semibold text-gray-900 dark:text-white">
                         {product.title}
                       </span>
                     </div>

@@ -24,8 +24,7 @@ export const userSlice = createSlice({
 
   reducers: {
     setUser: (state, action) => {
-      const { _id, fullname, username, email, role, auth } =
-        action.payload;
+      const { _id, fullname, username, email, role, auth } = action.payload;
 
       state._id = _id;
       state.fullname = fullname;
@@ -35,9 +34,7 @@ export const userSlice = createSlice({
 
       state.auth = Boolean(auth);
 
-      state.authStatus = auth
-        ? "authenticated"
-        : "unauthenticated";
+      state.authStatus = auth ? "authenticated" : "unauthenticated";
     },
 
     resetUser: () => ({

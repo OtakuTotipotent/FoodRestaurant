@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
-import { cancelOrder, getMyOrders } from "../api/order";
+import { cancelOrder, getMyOrders, retryOrderPayment } from "../api/order";
 
 import OrderCard from "../components/orders/OrderCard";
 
@@ -27,6 +27,7 @@ const Orders = () => {
   const [retryKey, setRetryKey] = useState(0);
 
   const [cancellingId, setCancellingId] = useState(null);
+  const [payingId, setPayingId] = useState(null);
 
   // Remove navigation state after displaying the success notice
   useEffect(() => {
@@ -106,6 +107,22 @@ const Orders = () => {
       setError(getApiErrorMessage(error, "Unable to cancel this order."));
     } finally {
       setCancellingId(null);
+    }
+  };
+
+  const handlePayOrder = async (order) => {
+    setPayingId(order._id);
+    setError("");
+    try {
+      const response = await retryOrderPayment(
+        order.orderNumber,
+        order.delivery?.phone || "",
+      );
+      window.location.assign(response.checkoutUrl);
+    } catch (error) {
+      setError(getApiErrorMessage(error, "Unable to restart online payment."));
+    } finally {
+      setPayingId(null);
     }
   };
 
@@ -190,7 +207,7 @@ const Orders = () => {
         </div>
       ) : orders.length === 0 ? (
         <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50 px-6 py-14 text-center dark:border-gray-700 dark:bg-gray-800">
-          <h2 className="text-xl font-semibold text-blue-950 dark:text-white">
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
             No orders yet
           </h2>
 
@@ -213,6 +230,8 @@ const Orders = () => {
               order={order}
               onCancel={handleCancelOrder}
               isCancelling={cancellingId === order._id}
+              onPay={handlePayOrder}
+              isPaying={payingId === order._id}
             />
           ))}
         </div>

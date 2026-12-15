@@ -8,7 +8,7 @@ const MenuCards = ({ category, items = [] }) => {
   const cover = items[0];
 
   return (
-    <article className="group overflow-hidden rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-gray-700 dark:bg-gray-900">
+    <article className="group overflow-hidden rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition duration-200 hover:border-green-600/50 dark:border-gray-700 dark:bg-gray-900">
       <ProductImage
         src={cover?.image}
         alt={cover ? `${category} - ${cover.title}` : category}
@@ -19,7 +19,7 @@ const MenuCards = ({ category, items = [] }) => {
         <p className="text-xs font-bold uppercase tracking-wider text-green-600">
           {category}
         </p>
-        <h3 className="mt-1 text-xl font-semibold text-blue-950 dark:text-white">
+        <h3 className="mt-1 text-xl font-semibold text-gray-900 dark:text-white">
           {category}
         </h3>
       </div>
@@ -38,7 +38,7 @@ const MenuCards = ({ category, items = [] }) => {
                 </span>
               )}
             </span>
-            <span className="shrink-0 text-right font-semibold text-blue-950 dark:text-gray-100">
+            <span className="shrink-0 text-right font-semibold text-gray-900 dark:text-gray-100">
               {getDishPriceLabel(dish)}
             </span>
           </li>
@@ -46,8 +46,8 @@ const MenuCards = ({ category, items = [] }) => {
       </ul>
 
       <PrimaryButton
-        to="/products"
-        text="Order now"
+        to={`/products?category=${encodeURIComponent(category)}`}
+        text={`Explore ${category}`}
         icon={<FaArrowRight aria-hidden="true" />}
       />
     </article>
