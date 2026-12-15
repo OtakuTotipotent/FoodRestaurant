@@ -501,46 +501,48 @@ const orderController = {
           }
 
           // Restore reserved stock and record inventory movements
-          for (const item of order.items) {
-            const product = await FoodProduct.findById(
-              item.product,
-            ).session(session);
+          if (value.status === "Cancelled") {
+            for (const item of order.items) {
+              const product = await FoodProduct.findById(
+                item.product,
+              ).session(session);
 
-            if (!product) {
-              throw createHttpError(
-                409,
-                `Cannot restore stock: ${item.title} no longer exists in inventory.`,
+              if (!product) {
+                throw createHttpError(
+                  409,
+                  `Cannot restore stock: ${item.title} no longer exists.`,
+                );
+              }
+
+              const quantityBefore = product.quantity;
+              const quantityAfter = quantityBefore + item.quantity;
+
+              await FoodProduct.updateOne(
+                { _id: product._id },
+                {
+                  $inc: {
+                    quantity: item.quantity,
+                  },
+                },
+                { session },
+              );
+
+              await recordInventoryMovement(
+                {
+                  productId: product._id,
+                  productTitle: item.title,
+                  productSize: item.size,
+                  movementType: "cancellation_return",
+                  quantityChange: item.quantity,
+                  quantityBefore,
+                  quantityAfter,
+                  reason: "Stock restored after admin cancellation.",
+                  orderId: order._id,
+                  performedBy: req.user._id,
+                },
+                session,
               );
             }
-
-            const quantityBefore = product.quantity;
-            const quantityAfter = quantityBefore + item.quantity;
-
-            await FoodProduct.updateOne(
-              { _id: product._id },
-              {
-                $inc: {
-                  quantity: item.quantity,
-                },
-              },
-              { session },
-            );
-
-            await recordInventoryMovement(
-              {
-                productId: product._id,
-                productTitle: item.title,
-                productSize: item.size,
-                movementType: "cancellation_return",
-                quantityChange: item.quantity,
-                quantityBefore,
-                quantityAfter,
-                reason: "Stock restored after admin cancellation.",
-                orderId: order._id,
-                performedBy: req.user._id,
-              },
-              session,
-            );
           }
 
           if (value.status === "Delivered") {

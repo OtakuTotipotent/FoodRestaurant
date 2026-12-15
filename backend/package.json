@@ -23,6 +23,8 @@
   "type": "commonjs",
   "main": "server.js",
   "scripts": {
+    "migrate:inventory-opening": "node scripts/backfillInventoryOpeningBalances.js",
+    "migrate:delivered-at": "node scripts/backfillDeliveredAt.js",
     "test": "echo \"Error: no test specified\" && exit 1",
     "con": "concurrently -k \"nodemon server.js\" \"npm:tailwind\"",
     "dev": "nodemon server.js",

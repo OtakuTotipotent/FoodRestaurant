@@ -23,11 +23,13 @@ class OrderDTO {
       lineTotal: item.lineTotal,
     }));
 
+    const delivery = order.delivery || {};
+
     this.delivery = {
-      customerName: order.delivery.customerName,
-      phone: order.delivery.phone,
-      address: order.delivery.address,
-      message: order.delivery.message,
+      customerName: delivery.customerName || "",
+      phone: delivery.phone || "",
+      address: delivery.address || "",
+      message: delivery.message || "",
     };
 
     this.bill = order.bill;

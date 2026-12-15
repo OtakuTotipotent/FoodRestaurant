@@ -46,6 +46,13 @@ const OrderCard = ({ order, onCancel, isCancelling }) => {
           <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
             {formatOrderDate(order.createdAt)}
           </p>
+
+          {order.deliveredAt && (
+            <p className="mt-1 text-xs text-green-600">
+              Delivered: {formatOrderDate(order.deliveredAt)}
+              {order.deliveredAtEstimated && " (estimated)"}
+            </p>
+          )}
         </div>
 
         <span

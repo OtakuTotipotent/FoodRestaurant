@@ -93,6 +93,17 @@ inventoryMovementSchema.index({
   createdAt: -1,
 });
 
+inventoryMovementSchema.index(
+  { productId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      movementType: "opening_balance",
+    },
+    name: "unique_product_opening_balance",
+  },
+);
+
 module.exports = mongoose.model(
   "InventoryMovement",
   inventoryMovementSchema,

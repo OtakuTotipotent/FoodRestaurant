@@ -29,6 +29,7 @@ const Products = () => {
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState({
     page: 1,
+    limit: PAGE_SIZE,
     total: 0,
     totalPages: 0,
   });
@@ -57,24 +58,17 @@ const Products = () => {
             limit: PAGE_SIZE,
             grouped: "false",
             search,
+            sortBy: "title_asc",
           },
           {
             signal: controller.signal,
           },
         );
 
-        if (!controller.signal.aborted) {
-          setProducts(response.products || []);
-          setPagination(response.pagination);
-        }
+        if (controller.signal.aborted) return;
 
-        if (!Array.isArray(response.products)) {
-          throw new Error("Invalid product response.");
-        }
-
-        if (!controller.signal.aborted) {
-          setProducts(response.products);
-        }
+        setProducts(response.products || []);
+        setPagination(response.pagination);
       } catch (error) {
         if (controller.signal.aborted || error.code === "ERR_CANCELED") {
           return;
@@ -193,8 +187,7 @@ const Products = () => {
       {/* Count */}
       {!isLoading && (
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          Showing {filteredProducts.length} of {products.length} product
-          variants
+          Showing {products.length} of {pagination.total} product variants
         </p>
       )}
 
@@ -393,7 +386,7 @@ const Products = () => {
       </div>
 
       {/* Pagination */}
-      {pagination.totalPages > 1 && (
+      {!isLoading && pagination.totalPages > 1 && (
         <div className="flex items-center justify-center gap-4">
           <button
             type="button"

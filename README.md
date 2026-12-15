@@ -18,6 +18,16 @@
 >- /products/ (POST)
 >- /products/:id (PUT)
 >- /products/:id (DELETE)
+>
+> ### Admin
+>
+>- /admin/dashboard (GET)
+>- /admin/analytics (GET)
+>- /admin/inventory/movements (GET)
+>- /admin/inventory/:productId/adjust (GET)
+>- /admin/customers (GET)
+>- /admin/customers/:id (GET)
+>- /admin/customers/:id/status (GET)
 
 ## Installation Guide
 
