@@ -2,57 +2,66 @@ const express = require("express");
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
 const path = require("path");
-const { PORT } = require("./configs/index");
+const { PORT, FRONTEND_URL } = require("./configs/index");
 const connectDB = require("./utils/database");
 const authRouter = require("./routes/auth");
 const productRouter = require("./routes/product");
 const orderRouter = require("./routes/order");
 const adminRouter = require("./routes/admin");
+const siteRouter = require("./routes/site");
+const orderController = require("./controllers/order");
 const errorHandler = require("./middlewares/errorHandler");
+const { startOrderExpiryWorker } = require("./services/orderExpiry");
 
-// cors
+const app = express();
 const corsOptions = {
   credentials: true,
-  origin: ["http://localhost:5173"],
-}
+  origin: (origin, callback) => {
+    const allowedOrigins = [FRONTEND_URL, "http://localhost:5173"].filter(
+      Boolean,
+    );
+    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(new Error("Origin is not allowed by CORS."));
+  },
+};
 
-// application
-const app = express();
 app.use(cookieParser());
 app.use(cors(corsOptions));
-app.use(express.json());
-app.use(
-  "/public",
-  express.static(path.join(__dirname, "public")),
+
+// Safepay requires the original request bytes for HMAC signature verification.
+app.post(
+  "/webhooks/safepay",
+  express.raw({ type: "application/json" }),
+  orderController.safepayWebhook,
 );
 
+app.use(express.json({ limit: "1mb" }));
+app.use("/public", express.static(path.join(__dirname, "public")));
 
-// routes
-app.get("/", (req, res) => {
-  res.send({ msg: "Welcome to FoodRest" });
-});
+app.get("/", (req, res) =>
+  res.status(200).json({ message: "Welcome to FoodRest", status: "online" }),
+);
 app.use("/auth", authRouter);
 app.use("/products", productRouter);
 app.use("/orders", orderRouter);
+app.use("/site", siteRouter);
 app.use("/admin", adminRouter);
 
-// middlewares
+app.use((req, res) => res.status(404).json({ message: "Route not found." }));
 app.use(errorHandler);
 
-// server startup along with database
 const startServer = async () => {
   try {
-    // database
     await connectDB();
-
-    // server
-    app.listen(PORT, () => {
-      console.log(`FoodRest server online at http://localhost:${PORT}`);
-    });
+    startOrderExpiryWorker();
+    app.listen(PORT, () =>
+      console.log(`FoodRest server online at http://localhost:${PORT}`),
+    );
   } catch (error) {
     console.error("Server startup failed:", error);
     process.exit(1);
   }
 };
 
-startServer();
+if (require.main === module) startServer();
+module.exports = app;

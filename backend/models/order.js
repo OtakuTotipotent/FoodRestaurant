@@ -1,8 +1,6 @@
 const mongoose = require("mongoose");
-
 const { Schema } = mongoose;
 
-// Order item snapshot
 const orderItemSchema = new Schema(
   {
     product: {
@@ -10,79 +8,66 @@ const orderItemSchema = new Schema(
       ref: "FoodProduct",
       required: true,
     },
-    title: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    category: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    size: {
-      type: String,
-      required: true,
-    },
-    image: {
-      type: String,
-      default: "",
-    },
-    quantity: {
-      type: Number,
-      required: true,
-      min: 1,
-    },
-    price: {
-      type: Number,
-      required: true,
-      min: 0,
-    },
-    lineTotal: {
-      type: Number,
-      required: true,
-      min: 0,
-    },
+    title: { type: String, required: true, trim: true },
+    category: { type: String, required: true, trim: true },
+    size: { type: String, required: true },
+    image: { type: String, default: "" },
+    quantity: { type: Number, required: true, min: 1 },
+    price: { type: Number, required: true, min: 0 },
+    lineTotal: { type: Number, required: true, min: 0 },
   },
   { _id: false },
 );
 
-// Delivery information
-const deliverySchema = new Schema(
+const customerSchema = new Schema(
   {
-    customerName: {
+    customerName: { type: String, required: true, trim: true },
+    phone: { type: String, required: true, trim: true },
+    email: { type: String, trim: true, lowercase: true, default: "" },
+    address: { type: String, trim: true, default: "" },
+    message: { type: String, trim: true, maxlength: 500, default: "" },
+  },
+  { _id: false },
+);
+
+const paymentSchema = new Schema(
+  {
+    method: {
       type: String,
+      enum: ["cash", "online"],
       required: true,
-      trim: true,
+      default: "cash",
     },
-    phone: {
+    status: {
       type: String,
-      required: true,
-      trim: true,
+      enum: ["pending", "paid", "failed", "refunded"],
+      default: "pending",
     },
-    address: {
+    provider: { type: String, enum: ["none", "safepay"], default: "none" },
+    tracker: { type: String, default: "", index: true },
+    checkoutUrl: { type: String, default: "" },
+    transactionRef: { type: String, default: "" },
+    paidAt: { type: Date, default: null },
+    expiresAt: { type: Date, default: null },
+    refundStatus: {
       type: String,
-      required: true,
-      trim: true,
-    },
-    message: {
-      type: String,
-      trim: true,
-      default: "",
+      enum: ["none", "pending", "refunded"],
+      default: "none",
     },
   },
   { _id: false },
 );
 
-// Main order schema
 const orderSchema = new Schema(
   {
-    user: {
-      type: Schema.Types.ObjectId,
-      ref: "User",
+    orderNumber: {
+      type: String,
       required: true,
+      unique: true,
+      trim: true,
+      index: true,
     },
-
+    user: { type: Schema.Types.ObjectId, ref: "User", default: null },
     items: {
       type: [orderItemSchema],
       required: true,
@@ -91,49 +76,39 @@ const orderSchema = new Schema(
         message: "An order must contain at least one item.",
       },
     },
-
-    delivery: {
-      type: deliverySchema,
-      required: true,
+    delivery: { type: customerSchema, required: true },
+    fulfillmentType: {
+      type: String,
+      enum: ["delivery", "pickup"],
+      default: "delivery",
     },
-
-    bill: {
-      type: Number,
-      required: true,
-      min: 0,
-    },
-
+    scheduledFor: { type: Date, default: null },
+    payment: { type: paymentSchema, required: true },
+    subtotal: { type: Number, required: true, min: 0 },
+    deliveryFee: { type: Number, required: true, min: 0, default: 0 },
+    bill: { type: Number, required: true, min: 0 },
     status: {
       type: String,
       enum: [
         "Pending",
         "Confirmed",
         "Preparing",
+        "Ready for Pickup",
         "Delivered",
+        "Completed",
         "Cancelled",
       ],
       default: "Pending",
     },
-
-    deliveredAt: {
-      type: Date,
-      default: null,
-    },
-
-    deliveredAtEstimated: {
-      type: Boolean,
-      default: false,
-    },
+    stockRestored: { type: Boolean, default: false },
+    deliveredAt: { type: Date, default: null },
+    deliveredAtEstimated: { type: Boolean, default: false },
   },
-  {
-    timestamps: true,
-  },
+  { timestamps: true },
 );
 
-// Customer order history
 orderSchema.index({ user: 1, createdAt: -1 });
-
-// Admin order management
 orderSchema.index({ status: 1, createdAt: -1 });
+orderSchema.index({ "delivery.phone": 1, createdAt: -1 });
 
 module.exports = mongoose.model("Order", orderSchema, "Order");

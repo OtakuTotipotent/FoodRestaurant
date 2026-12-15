@@ -36,7 +36,9 @@ const movementTypes = [
 ];
 
 const movementQuerySchema = paginationSchema.keys({
-  type: Joi.string().valid(...movementTypes).optional(),
+  type: Joi.string()
+    .valid(...movementTypes)
+    .optional(),
   productId: Joi.string().hex().length(24).optional(),
 });
 
@@ -57,16 +59,13 @@ const customerDTO = (user, stats = {}) => ({
   deliveredSpend: stats.deliveredSpend || 0,
 });
 
-const escapeRegex = (value) =>
-  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const adminManagementController = {
   // List inventory movements
   async inventoryMovements(req, res, next) {
     try {
-      const { error, value } = movementQuerySchema.validate(
-        req.query,
-      );
+      const { error, value } = movementQuerySchema.validate(req.query);
 
       if (error) return next(error);
 
@@ -94,15 +93,13 @@ const adminManagementController = {
         movements: movements.map((movement) => ({
           ...movement,
           productId: String(movement.productId),
-          orderId: movement.orderId
-            ? String(movement.orderId)
-            : null,
+          orderId: movement.orderId ? String(movement.orderId) : null,
           performedBy: movement.performedBy
             ? {
-              _id: movement.performedBy._id,
-              fullname: movement.performedBy.fullname,
-              username: movement.performedBy.username,
-            }
+                _id: movement.performedBy._id,
+                fullname: movement.performedBy.fullname,
+                username: movement.performedBy.username,
+              }
             : null,
         })),
 
@@ -121,8 +118,9 @@ const adminManagementController = {
   // Adjust inventory manually
   async adjustStock(req, res, next) {
     try {
-      const { error: idError, value: idValue } =
-        idSchema.validate({ id: req.params.productId });
+      const { error: idError, value: idValue } = idSchema.validate({
+        id: req.params.productId,
+      });
 
       if (idError) return next(idError);
 
@@ -148,17 +146,16 @@ const adminManagementController = {
 
       try {
         await session.withTransaction(async () => {
-          const product = await FoodProduct.findById(
-            idValue.id,
-          ).session(session);
+          const product = await FoodProduct.findById(idValue.id).session(
+            session,
+          );
 
           if (!product) {
             throw createHttpError(404, "Product not found.");
           }
 
           const quantityBefore = product.quantity;
-          const quantityAfter =
-            quantityBefore + value.quantityChange;
+          const quantityAfter = quantityBefore + value.quantityChange;
 
           if (quantityAfter < 0) {
             throw createHttpError(
@@ -234,9 +231,7 @@ const adminManagementController = {
   // List customers
   async customers(req, res, next) {
     try {
-      const { error, value } = customerQuerySchema.validate(
-        req.query,
-      );
+      const { error, value } = customerQuerySchema.validate(req.query);
 
       if (error) return next(error);
 
@@ -283,18 +278,14 @@ const adminManagementController = {
 
             deliveredOrders: {
               $sum: {
-                $cond: [
-                  { $eq: ["$status", "Delivered"] },
-                  1,
-                  0,
-                ],
+                $cond: [{ $in: ["$status", ["Delivered", "Completed"]] }, 1, 0],
               },
             },
 
             deliveredSpend: {
               $sum: {
                 $cond: [
-                  { $eq: ["$status", "Delivered"] },
+                  { $in: ["$status", ["Delivered", "Completed"]] },
                   "$bill",
                   0,
                 ],
@@ -304,18 +295,13 @@ const adminManagementController = {
         },
       ]);
 
-      const statsMap = new Map(
-        stats.map((item) => [String(item._id), item]),
-      );
+      const statsMap = new Map(stats.map((item) => [String(item._id), item]));
 
       return res.status(200).json({
         message: "Customers fetched successfully.",
 
         customers: users.map((user) =>
-          customerDTO(
-            user,
-            statsMap.get(String(user._id)),
-          ),
+          customerDTO(user, statsMap.get(String(user._id))),
         ),
 
         pagination: {
@@ -362,7 +348,7 @@ const adminManagementController = {
               deliveredOrders: {
                 $sum: {
                   $cond: [
-                    { $eq: ["$status", "Delivered"] },
+                    { $in: ["$status", ["Delivered", "Completed"]] },
                     1,
                     0,
                   ],
@@ -372,7 +358,7 @@ const adminManagementController = {
               deliveredSpend: {
                 $sum: {
                   $cond: [
-                    { $eq: ["$status", "Delivered"] },
+                    { $in: ["$status", ["Delivered", "Completed"]] },
                     "$bill",
                     0,
                   ],
@@ -391,14 +377,9 @@ const adminManagementController = {
       return res.status(200).json({
         message: "Customer details fetched successfully.",
 
-        customer: customerDTO(
-          customer,
-          statsResult[0],
-        ),
+        customer: customerDTO(customer, statsResult[0]),
 
-        recentOrders: recentOrders.map(
-          (order) => new OrderDTO(order),
-        ),
+        recentOrders: recentOrders.map((order) => new OrderDTO(order)),
       });
     } catch (error) {
       return next(error);
@@ -408,8 +389,7 @@ const adminManagementController = {
   // Activate or deactivate a customer
   async updateCustomerStatus(req, res, next) {
     try {
-      const { error: idError, value: idValue } =
-        idSchema.validate(req.params);
+      const { error: idError, value: idValue } = idSchema.validate(req.params);
 
       if (idError) return next(idError);
 

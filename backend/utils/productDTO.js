@@ -2,10 +2,7 @@ const normalizeImagePath = (imagePath) => {
   if (!imagePath) return "";
 
   try {
-    const pathname = new URL(
-      imagePath,
-      "http://foodrest.local",
-    ).pathname;
+    const pathname = new URL(imagePath, "http://foodrest.local").pathname;
 
     if (pathname.startsWith("/public/uploads/")) {
       return pathname;

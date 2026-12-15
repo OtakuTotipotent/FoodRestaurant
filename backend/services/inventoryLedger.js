@@ -19,10 +19,7 @@ const recordInventoryMovement = async (data, session) => {
     isEstimated: data.isEstimated || false,
   };
 
-  const [record] = await InventoryMovement.create(
-    [movement],
-    { session },
-  );
+  const [record] = await InventoryMovement.create([movement], { session });
 
   return record;
 };

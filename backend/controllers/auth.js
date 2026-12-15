@@ -182,6 +182,110 @@ const authController = {
     }
   },
 
+  // Current authenticated user
+  async me(req, res, next) {
+    try {
+      const user = await User.findById(req.user._id);
+      if (!user) return next({ status: 404, message: "Account not found." });
+      return res.status(200).json({ user: new UserDTO(user), auth: true });
+    } catch (error) {
+      return next(error);
+    }
+  },
+
+  // Update basic profile details
+  async updateProfile(req, res, next) {
+    try {
+      const schema = Joi.object({
+        fullname: Joi.string().trim().min(2).max(30).required(),
+        username: Joi.string().trim().lowercase().min(3).max(30).required(),
+        email: Joi.string().trim().lowercase().email().max(254).required(),
+      });
+      const { error, value } = schema.validate(req.body, {
+        abortEarly: false,
+        stripUnknown: true,
+      });
+      if (error) return next(error);
+
+      const conflict = await User.findOne({
+        _id: { $ne: req.user._id },
+        $or: [{ username: value.username }, { email: value.email }],
+      }).select("username email");
+      if (conflict?.username === value.username) {
+        return res.status(409).json({ message: "Username already exists." });
+      }
+      if (conflict?.email === value.email) {
+        return res.status(409).json({ message: "Email already exists." });
+      }
+
+      const user = await User.findByIdAndUpdate(
+        req.user._id,
+        { $set: value },
+        {
+          new: true,
+          runValidators: true,
+        },
+      );
+      if (!user) return next({ status: 404, message: "Account not found." });
+
+      return res.status(200).json({
+        message: "Your profile has been updated.",
+        user: new UserDTO(user),
+        auth: true,
+      });
+    } catch (error) {
+      if (error.code === 11000) {
+        return res
+          .status(409)
+          .json({ message: "That username or email is already in use." });
+      }
+      return next(error);
+    }
+  },
+
+  // Change password and revoke the current login session
+  async changePassword(req, res, next) {
+    try {
+      const schema = Joi.object({
+        currentPassword: Joi.string().required(),
+        password: Joi.string()
+          .pattern(passwordPattern)
+          .invalid(Joi.ref("currentPassword"))
+          .required(),
+        confirmPassword: Joi.string().valid(Joi.ref("password")).required(),
+      });
+      const { error, value } = schema.validate(req.body, {
+        abortEarly: false,
+        stripUnknown: true,
+      });
+      if (error) return next(error);
+
+      const user = await User.findById(req.user._id);
+      if (!user) return next({ status: 404, message: "Account not found." });
+
+      const matches = await bcrypt.compare(
+        value.currentPassword,
+        user.password,
+      );
+      if (!matches)
+        return res
+          .status(400)
+          .json({ message: "Your current password is incorrect." });
+
+      user.password = await bcrypt.hash(value.password, 12);
+      await user.save();
+      await RefreshToken.deleteMany({ userId: user._id });
+      clearAuthCookies(res);
+
+      return res.status(200).json({
+        message: "Password changed successfully. Please sign in again.",
+        auth: false,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  },
+
   // Signout
   async signout(req, res, next) {
     try {
@@ -225,8 +329,7 @@ const authController = {
       let verifiedRefreshToken;
 
       try {
-        verifiedRefreshToken =
-          JWTService.verifyRefreshToken(ogRefreshToken);
+        verifiedRefreshToken = JWTService.verifyRefreshToken(ogRefreshToken);
       } catch (error) {
         const jwtErrors = [
           "TokenExpiredError",
@@ -271,10 +374,7 @@ const authController = {
       }
 
       // Generate new tokens
-      const accessToken = JWTService.signAccessToken(
-        { _id: user._id },
-        "30m",
-      );
+      const accessToken = JWTService.signAccessToken({ _id: user._id }, "30m");
 
       const refreshToken = JWTService.signRefreshToken(
         { _id: user._id },

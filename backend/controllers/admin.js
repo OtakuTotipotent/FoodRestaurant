@@ -10,24 +10,19 @@ const ORDER_STATUSES = [
   "Pending",
   "Confirmed",
   "Preparing",
+  "Ready for Pickup",
   "Delivered",
+  "Completed",
   "Cancelled",
 ];
 
 const LOW_STOCK_THRESHOLD = 5;
 
 const analyticsQuerySchema = Joi.object({
-  period: Joi.string()
-    .valid("7d", "30d", "90d")
-    .default("30d"),
+  period: Joi.string().valid("7d", "30d", "90d").default("30d"),
 });
 
-const createDailyAnalytics = (
-  startDate,
-  endDate,
-  revenueRows,
-  orderRows,
-) => {
+const createDailyAnalytics = (startDate, endDate, revenueRows, orderRows) => {
   const days = new Map();
 
   for (
@@ -98,10 +93,7 @@ const adminController = {
         }),
 
         FoodProduct.countDocuments({
-          $or: [
-            { quantity: { $lte: 0 } },
-            { isAvailable: false },
-          ],
+          $or: [{ quantity: { $lte: 0 } }, { isAvailable: false }],
         }),
 
         Order.countDocuments(),
@@ -121,7 +113,7 @@ const adminController = {
         Order.aggregate([
           {
             $match: {
-              status: "Delivered",
+              status: { $in: ["Delivered", "Completed"] },
             },
           },
           {
@@ -142,7 +134,7 @@ const adminController = {
         Order.aggregate([
           {
             $match: {
-              status: "Delivered",
+              status: { $in: ["Delivered", "Completed"] },
             },
           },
           { $unwind: "$items" },
@@ -171,8 +163,7 @@ const adminController = {
         count: statusMap.get(status) || 0,
       }));
 
-      const deliveredRevenue =
-        deliveredRevenueResult[0]?.revenue || 0;
+      const deliveredRevenue = deliveredRevenueResult[0]?.revenue || 0;
 
       return res.status(200).json({
         message: "Admin dashboard statistics fetched successfully.",
@@ -189,9 +180,12 @@ const adminController = {
 
             processingOrders:
               (statusMap.get("Confirmed") || 0) +
-              (statusMap.get("Preparing") || 0),
+              (statusMap.get("Preparing") || 0) +
+              (statusMap.get("Ready for Pickup") || 0),
 
-            deliveredOrders: statusMap.get("Delivered") || 0,
+            deliveredOrders:
+              (statusMap.get("Delivered") || 0) +
+              (statusMap.get("Completed") || 0),
             cancelledOrders: statusMap.get("Cancelled") || 0,
 
             totalCustomers,
@@ -200,9 +194,7 @@ const adminController = {
 
           ordersByStatus,
 
-          recentOrders: recentOrders.map(
-            (order) => new OrderDTO(order),
-          ),
+          recentOrders: recentOrders.map((order) => new OrderDTO(order)),
 
           bestSellingProducts: bestSellingProducts.map((item) => ({
             productId: item._id.product,
@@ -221,9 +213,7 @@ const adminController = {
   // Sales analytics
   async analytics(req, res, next) {
     try {
-      const { error, value } = analyticsQuerySchema.validate(
-        req.query,
-      );
+      const { error, value } = analyticsQuerySchema.validate(req.query);
 
       if (error) return next(error);
 
@@ -235,9 +225,7 @@ const adminController = {
 
       const startDate = new Date();
       startDate.setUTCHours(0, 0, 0, 0);
-      startDate.setUTCDate(
-        startDate.getUTCDate() - numberOfDays + 1,
-      );
+      startDate.setUTCDate(startDate.getUTCDate() - numberOfDays + 1);
 
       const dateFilter = {
         $gte: startDate,
@@ -261,7 +249,7 @@ const adminController = {
         Order.aggregate([
           {
             $match: {
-              status: "Delivered",
+              status: { $in: ["Delivered", "Completed"] },
               deliveredAt: dateFilter,
             },
           },
@@ -275,11 +263,7 @@ const adminController = {
 
               estimatedDeliveredOrders: {
                 $sum: {
-                  $cond: [
-                    { $eq: ["$deliveredAtEstimated", true] },
-                    1,
-                    0,
-                  ],
+                  $cond: [{ $eq: ["$deliveredAtEstimated", true] }, 1, 0],
                 },
               },
             },
@@ -296,7 +280,7 @@ const adminController = {
         Order.aggregate([
           {
             $match: {
-              status: "Delivered",
+              status: { $in: ["Delivered", "Completed"] },
               deliveredAt: dateFilter,
             },
           },
@@ -316,11 +300,7 @@ const adminController = {
 
               estimatedDeliveredOrders: {
                 $sum: {
-                  $cond: [
-                    { $eq: ["$deliveredAtEstimated", true] },
-                    1,
-                    0,
-                  ],
+                  $cond: [{ $eq: ["$deliveredAtEstimated", true] }, 1, 0],
                 },
               },
             },
@@ -355,7 +335,7 @@ const adminController = {
         Order.aggregate([
           {
             $match: {
-              status: "Delivered",
+              status: { $in: ["Delivered", "Completed"] },
               deliveredAt: dateFilter,
             },
           },
@@ -407,13 +387,10 @@ const adminController = {
 
             averageDeliveredOrderValue:
               deliveredOrders > 0
-                ? Number(
-                  (deliveredRevenue / deliveredOrders).toFixed(2),
-                )
+                ? Number((deliveredRevenue / deliveredOrders).toFixed(2))
                 : 0,
 
-            estimatedDeliveredOrders:
-              summary.estimatedDeliveredOrders || 0,
+            estimatedDeliveredOrders: summary.estimatedDeliveredOrders || 0,
           },
 
           dailyTrends,

@@ -3,10 +3,7 @@ const path = require("path");
 const { randomUUID } = require("crypto");
 const multer = require("multer");
 
-const uploadDirectory = path.resolve(
-  __dirname,
-  "../public/uploads",
-);
+const uploadDirectory = path.resolve(__dirname, "../public/uploads");
 
 fs.mkdirSync(uploadDirectory, { recursive: true });
 
@@ -30,9 +27,7 @@ const storage = multer.diskStorage({
 
 const fileFilter = (req, file, callback) => {
   if (!imageTypes[file.mimetype]) {
-    const error = new Error(
-      "Only JPG, PNG and WebP images are allowed.",
-    );
+    const error = new Error("Only JPG, PNG and WebP images are allowed.");
 
     error.status = 415;
 

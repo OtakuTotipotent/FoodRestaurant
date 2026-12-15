@@ -8,17 +8,9 @@ const recordInventoryMovement = require("../services/inventoryLedger");
 const FoodProduct = require("../models/product");
 const FoodProductDTO = require("../utils/productDTO");
 
-const uploadDirectory = path.resolve(
-  __dirname,
-  "../public/uploads",
-);
+const uploadDirectory = path.resolve(__dirname, "../public/uploads");
 
-const PRODUCT_SIZES = [
-  "Small",
-  "Medium",
-  "Large",
-  "Extra",
-];
+const PRODUCT_SIZES = ["Small", "Medium", "Large", "Extra"];
 
 const idSchema = Joi.object({
   id: Joi.string().hex().length(24).required(),
@@ -35,15 +27,16 @@ const productSchema = Joi.object({
 
   price: Joi.number().min(0).precision(2).required(),
 
-  size: Joi.string().valid(...PRODUCT_SIZES).required(),
+  size: Joi.string()
+    .valid(...PRODUCT_SIZES)
+    .required(),
 
   stockReason: Joi.string().trim().max(300).allow(""),
 
   isAvailable: Joi.boolean().required(),
 });
 
-const normalizeTitle = (title) =>
-  title.trim().replace(/\s+/g, " ");
+const normalizeTitle = (title) => title.trim().replace(/\s+/g, " ");
 
 const createHttpError = (status, message) => {
   const error = new Error(message);
@@ -67,10 +60,7 @@ const removeFile = async (filePath) => {
 // Resolve only images managed by this application
 const getManagedImagePath = (imageUrl) => {
   try {
-    const pathname = new URL(
-      imageUrl,
-      "http://foodrest.local",
-    ).pathname;
+    const pathname = new URL(imageUrl, "http://foodrest.local").pathname;
 
     const marker = "/public/uploads/";
     const markerIndex = pathname.lastIndexOf(marker);
@@ -121,10 +111,7 @@ const findDuplicate = async (title, size, excludeId = null) => {
 const handleDuplicateError = (error, next) => {
   if (error.code === 11000) {
     return next(
-      createHttpError(
-        409,
-        "A product with this name and size already exists.",
-      ),
+      createHttpError(409, "A product with this name and size already exists."),
     );
   }
 
@@ -140,21 +127,16 @@ const productListQuerySchema = Joi.object({
 
   category: Joi.string().trim().max(50).allow("").default(""),
 
-  available: Joi.string()
-    .valid("all", "true", "false")
-    .default("all"),
+  available: Joi.string().valid("all", "true", "false").default("all"),
 
   sortBy: Joi.string()
     .valid("title_asc", "price_asc", "price_desc", "newest")
     .default("title_asc"),
 
-  grouped: Joi.string()
-    .valid("true", "false")
-    .default("false"),
+  grouped: Joi.string().valid("true", "false").default("false"),
 });
 
-const escapeRegex = (value) =>
-  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const PRODUCT_SORTS = {
   title_asc: { title: 1 },
@@ -171,9 +153,7 @@ const productController = {
   async create(req, res, next) {
     try {
       if (!req.file) {
-        return next(
-          createHttpError(400, "Product image is required."),
-        );
+        return next(createHttpError(400, "Product image is required."));
       }
 
       const { error, value } = productSchema.validate(req.body, {
@@ -191,10 +171,7 @@ const productController = {
         title: normalizeTitle(value.title),
       };
 
-      const duplicate = await findDuplicate(
-        data.title,
-        data.size,
-      );
+      const duplicate = await findDuplicate(data.title, data.size);
 
       if (duplicate) {
         await removeFile(req.file.path);
@@ -259,21 +236,12 @@ const productController = {
   // Show all products
   async showAll(req, res, next) {
     try {
-      const { error, value } = productListQuerySchema.validate(
-        req.query,
-      );
+      const { error, value } = productListQuerySchema.validate(req.query);
 
       if (error) return next(error);
 
-      const {
-        page,
-        limit,
-        search,
-        category,
-        available,
-        sortBy,
-        grouped,
-      } = value;
+      const { page, limit, search, category, available, sortBy, grouped } =
+        value;
 
       const filter = {};
 
@@ -288,10 +256,7 @@ const productController = {
       }
 
       if (category) {
-        filter.category = new RegExp(
-          `^${escapeRegex(category)}$`,
-          "i",
-        );
+        filter.category = new RegExp(`^${escapeRegex(category)}$`, "i");
       }
 
       if (available === "true") {
@@ -303,10 +268,7 @@ const productController = {
         filter.$and = [
           ...(filter.$and || []),
           {
-            $or: [
-              { isAvailable: false },
-              { quantity: { $lte: 0 } },
-            ],
+            $or: [{ isAvailable: false }, { quantity: { $lte: 0 } }],
           },
         ];
       }
@@ -361,9 +323,7 @@ const productController = {
 
           {
             $facet: {
-              metadata: [
-                { $count: "total" },
-              ],
+              metadata: [{ $count: "total" }],
 
               data: [
                 { $skip: (page - 1) * limit },
@@ -408,13 +368,9 @@ const productController = {
       return res.status(200).json({
         message: "Food products fetched successfully.",
 
-        products: products.map(
-          (product) => new FoodProductDTO(product),
-        ),
+        products: products.map((product) => new FoodProductDTO(product)),
 
-        categories: categories.sort((a, b) =>
-          a.localeCompare(b),
-        ),
+        categories: categories.sort((a, b) => a.localeCompare(b)),
 
         pagination: {
           page,
@@ -438,9 +394,7 @@ const productController = {
       const product = await FoodProduct.findById(value.id);
 
       if (!product) {
-        return next(
-          createHttpError(404, "Product not found."),
-        );
+        return next(createHttpError(404, "Product not found."));
       }
 
       return res.status(200).json({
@@ -455,8 +409,7 @@ const productController = {
   // Update product
   async update(req, res, next) {
     try {
-      const { error: idError, value: idValue } =
-        idSchema.validate(req.params);
+      const { error: idError, value: idValue } = idSchema.validate(req.params);
 
       if (idError) {
         await removeFile(req.file?.path);
@@ -538,9 +491,7 @@ const productController = {
                 productSize: data.size,
 
                 movementType:
-                  quantityChange > 0
-                    ? "stock_received"
-                    : "manual_adjustment",
+                  quantityChange > 0 ? "stock_received" : "manual_adjustment",
 
                 quantityChange,
                 quantityBefore,
@@ -585,7 +536,7 @@ const productController = {
       const activeOrder = await Order.findOne({
         "items.product": value.id,
         status: {
-          $in: ["Pending", "Confirmed", "Preparing"],
+          $in: ["Pending", "Confirmed", "Preparing", "Ready for Pickup"],
         },
       });
 
@@ -604,9 +555,7 @@ const productController = {
 
       try {
         await session.withTransaction(async () => {
-          product = await FoodProduct.findById(
-            value.id,
-          ).session(session);
+          product = await FoodProduct.findById(value.id).session(session);
 
           if (!product) {
             throw createHttpError(404, "Product not found.");
@@ -622,17 +571,15 @@ const productController = {
                 quantityChange: -product.quantity,
                 quantityBefore: product.quantity,
                 quantityAfter: 0,
-                reason: "Remaining inventory written off during product removal.",
+                reason:
+                  "Remaining inventory written off during product removal.",
                 performedBy: req.user._id,
               },
               session,
             );
           }
 
-          await FoodProduct.deleteOne(
-            { _id: product._id },
-            { session },
-          );
+          await FoodProduct.deleteOne({ _id: product._id }, { session });
         });
       } finally {
         await session.endSession();
